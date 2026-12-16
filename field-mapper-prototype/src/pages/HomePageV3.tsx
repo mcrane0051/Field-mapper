@@ -516,7 +516,6 @@ export function HomePageV3() {
   const [formulaType, setFormulaType] = useState('custom_payment');
   const [formulaField, setFormulaField] = useState('Opportunity > Quote > Total Price');
   const [formulaExpanded, setFormulaExpanded] = useState(true);
-  const [consumptionRate, setConsumptionRate] = useState('15%');
   const [hoveredCommon, setHoveredCommon] = useState<string | null>(null);
   const [hoveredHelp, setHoveredHelp] = useState<string | null>(null);
   const [saveAlert, setSaveAlert] = useState<string | null>(null);
@@ -1500,7 +1499,7 @@ export function HomePageV3() {
               }}
             >
               {formulaType === 'custom_payment' && (
-                <span>(MappedSalesforceField / MappedContractLength) * OptionalConsumptionRate</span>
+                <span>(MappedSalesforceField / MappedContractLength)</span>
               )}
               {formulaType === 'mrr' && (
                 <span>(MappedSalesforceField * MappedContractLength)</span>
@@ -1529,7 +1528,7 @@ export function HomePageV3() {
                 
                 {formulaType === 'custom_payment' && (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Dividing an opportunity's <strong>total contract value (TCV) of $12,000</strong> by <strong>contract term of 12 months</strong>, and multiplying the result by your consumption rate of 15%.
+                    Dividing an opportunity's <strong>total contract value (TCV) of $12,000</strong> by <strong>contract term of 12 months</strong>.
                   </p>
                 )}
                 {formulaType === 'mrr' && (
@@ -1557,7 +1556,7 @@ export function HomePageV3() {
                     marginBottom: '14px'
                   }}
                 >
-                  {formulaType === 'custom_payment' && <span>(12,000 / 12) * .15</span>}
+                  {formulaType === 'custom_payment' && <span>(12,000 / 12)</span>}
                   {formulaType === 'mrr' && <span>(1,000 * 12)</span>}
                   {formulaType === 'arr' && <span>(12,000 * 3)</span>}
                   {formulaType === 'tcv' && <span>(12,000)</span>}
@@ -1613,7 +1612,7 @@ export function HomePageV3() {
               </label>
               <ComboBox
                 options={[
-                  { value: 'custom_payment', label: 'Custom Payment Schedule Formula (TCV / Duration * Rate)' },
+                  { value: 'custom_payment', label: 'Custom Payment Schedule Formula (TCV / Duration)' },
                   { value: 'tcv', label: 'Standard (Direct Field Mapping)' },
                   { value: 'mrr', label: 'Monthly Recurring Revenue * Contract Duration' },
                   { value: 'arr', label: 'Annual Recurring Revenue * Contract Duration' }
@@ -1682,34 +1681,6 @@ export function HomePageV3() {
               </div>
             )}
 
-            {/* Custom Payment Option Fields */}
-            {formulaType === 'custom_payment' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
-                  Optional consumption rate factor
-                </label>
-                <input
-                  type="text"
-                  value={consumptionRate}
-                  onChange={(e) => setConsumptionRate(e.target.value)}
-                  placeholder="e.g. 15% or 0.15"
-                  style={{
-                    width: '100%',
-                    height: '40px',
-                    padding: '0 12px',
-                    border: '1px solid var(--color-neutral-30)',
-                    borderRadius: 'var(--border-radius-base)',
-                    fontSize: '14px',
-                    fontFamily: 'var(--font-family-primary)',
-                    color: 'var(--color-neutral-100)',
-                    boxSizing: 'border-box'
-                  }}
-                />
-                <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)', lineHeight: '16px' }}>
-                  Provide a static percentage factor (e.g., 15% or 0.15) or map this to a custom Salesforce percentage field containing the multiplier.
-                </span>
-              </div>
-            )}
 
           </div>
         </div>
