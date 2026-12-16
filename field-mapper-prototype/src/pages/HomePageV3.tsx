@@ -65,9 +65,9 @@ const CONTRACT_VALUE_TYPE_OPTIONS = asOpt([
 ]);
 const GENERATOR_FREQUENCY_OPTIONS = asOpt([
   'Monthly',
-  'Quarterly',
   'Annually',
-  'Paid upfront'
+  'Quarterly',
+  'Semi-annually'
 ]);
 const SF_CONTACT_OBJECT_OPTIONS = asOpt([SF.contactRoles]);
 const SF_LINE_ITEM_OBJECT_OPTIONS = asOpt([SF.quoteLineItems]);
@@ -939,18 +939,18 @@ export function HomePageV3() {
           'Payment schedule generator',
           'Generates an installment schedule from opportunity values when no schedule exists on the opportunity. Configure how Tackle should calculate the payments and when to send the first invoice.'
         )}
-        {picklistRow(
-          'generator_val_type',
-          labelWithTooltip('generator_val_type', 'Contract value type', 'How Tackle should interpret the mapped contract value when building the schedule.'),
-          CONTRACT_VALUE_TYPE_OPTIONS,
-          'Select a value'
-        )}
         {structRow(
           'generator_val',
           labelWithTooltip('generator_val', 'Contract value', 'The Salesforce field storing the commercial value used to calculate individual installments.'),
           'Number',
           'none',
           'Enter a value'
+        )}
+        {picklistRow(
+          'generator_val_type',
+          labelWithTooltip('generator_val_type', 'Contract value type', 'How Tackle should interpret the mapped contract value when building the schedule.'),
+          CONTRACT_VALUE_TYPE_OPTIONS,
+          'Select a value'
         )}
         {picklistRow(
           'generator_freq',
