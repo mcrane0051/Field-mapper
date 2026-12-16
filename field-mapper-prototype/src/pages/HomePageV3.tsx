@@ -1753,19 +1753,6 @@ export function HomePageV3() {
               Cancel
             </Button>
             <Button
-              variant="secondary"
-              size="small"
-              onClick={() => {
-                setSaveAlert(`Formula preview calculated successfully! Simulated value: ${
-                  formulaType === 'mrr' ? '$144,000' : formulaType === 'arr' ? '$36,000' : formulaType === 'tcv' ? '$12,000' : '$1,000'
-                }`);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                setTimeout(() => setSaveAlert(null), 5000);
-              }}
-            >
-              Preview
-            </Button>
-            <Button
               variant="primary"
               size="small"
               onClick={() => {
