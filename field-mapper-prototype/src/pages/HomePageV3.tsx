@@ -1633,10 +1633,10 @@ export function HomePageV3() {
             {/* Salesforce Field Selector */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
-                {formulaType === 'custom_payment' && 'Amount for contract value (TCV) calculation *'}
-                {formulaType === 'mrr' && 'Amount for monthly recurring revenue calculation *'}
-                {formulaType === 'arr' && 'Amount for annual recurring revenue calculation *'}
-                {formulaType === 'tcv' && 'Amount for contract value calculation *'}
+                {formulaType === 'custom_payment' && 'Salesforce field for TCV *'}
+                {formulaType === 'mrr' && 'Salesforce field for MRR *'}
+                {formulaType === 'arr' && 'Salesforce field for ARR *'}
+                {formulaType === 'tcv' && 'Salesforce field for contract value *'}
               </label>
               <ComboBox
                 options={[
@@ -1650,10 +1650,10 @@ export function HomePageV3() {
                 className="w-full"
               />
               <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)' }}>
-                {formulaType === 'custom_payment' && 'Select the Salesforce field that you use to track total contract value (TCV).'}
-                {formulaType === 'mrr' && 'Select the Salesforce field that you use to track monthly recurring revenue (MRR).'}
-                {formulaType === 'arr' && 'Select the Salesforce field that you use to track annual contract value (ARR/ACV).'}
-                {formulaType === 'tcv' && 'Select the Salesforce field that you use to track total contract value (TCV).'}
+                {formulaType === 'custom_payment' && 'Select the Salesforce field containing the total contract value (TCV) to use in the calculation.'}
+                {formulaType === 'mrr' && 'Select the Salesforce field containing the monthly recurring revenue (MRR) to use in the calculation.'}
+                {formulaType === 'arr' && 'Select the Salesforce field containing the annual recurring revenue (ARR) to use in the calculation.'}
+                {formulaType === 'tcv' && 'Select the Salesforce field containing the contract value.'}
               </span>
             </div>
 
