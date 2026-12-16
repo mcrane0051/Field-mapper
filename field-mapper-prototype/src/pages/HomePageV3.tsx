@@ -175,12 +175,15 @@ const INITIAL_DIRECT_MAPPINGS: Record<string, string> = {
   notify_emails: SF.contactEmail,
   generator_val: SF.quoteTotalPrice,
   generator_freq: SF.quotePaymentTerms,
-  generator_first_pay_date: SF.quoteFirstPaymentDate
+  generator_first_pay_date: SF.quoteFirstPaymentDate,
+  generator_v2_freq: SF.quotePaymentTerms,
+  generator_v2_first_pay_date: SF.quoteFirstPaymentDate
 };
 const INITIAL_DIRECT_DEFAULTS: Record<string, string> = {
   offer_name: '{Opportunity > Account > Account Name} - Private Offer',
   generator_val_type: 'Total contract value (TCV)',
-  generator_freq: 'Monthly'
+  generator_freq: 'Monthly',
+  generator_v2_freq: 'Monthly'
 };
 
 // Partner offer starts PARTIALLY mapped, with a few values that DIFFER from Direct,
@@ -194,7 +197,8 @@ const INITIAL_PARTNER_MAPPINGS: Record<string, string> = {
 const INITIAL_PARTNER_DEFAULTS: Record<string, string> = {
   offer_name: '{Opportunity > Account > Account Name} Private Offer - CPPO', // CPPO divergence → "Overwrites"
   generator_val_type: 'Total contract value (TCV)',
-  generator_freq: 'Monthly'
+  generator_freq: 'Monthly',
+  generator_v2_freq: 'Monthly'
 };
 
 const ACCOUNT_SETTINGS_TABS = [
@@ -507,6 +511,12 @@ export function HomePageV3() {
   const [listingDefaults, setListingDefaults] = useState<Record<string, string>>({});
 
   const [copyOpen, setCopyOpen] = useState(false);
+  const [formulaOpen, setFormulaOpen] = useState(false);
+  const [formulaApplied, setFormulaApplied] = useState(true);
+  const [formulaType, setFormulaType] = useState('custom_payment');
+  const [formulaField, setFormulaField] = useState('Opportunity > Quote > Total Price');
+  const [formulaExpanded, setFormulaExpanded] = useState(true);
+  const [consumptionRate, setConsumptionRate] = useState('15%');
   const [hoveredCommon, setHoveredCommon] = useState<string | null>(null);
   const [hoveredHelp, setHoveredHelp] = useState<string | null>(null);
   const [saveAlert, setSaveAlert] = useState<string | null>(null);
@@ -966,6 +976,115 @@ export function HomePageV3() {
           'Enter a value'
         )}
 
+        {subHeader(
+          'Payment schedule generator (with formula calculation)',
+          'An alternative concept aligning with the Co-Sell Field Mapper. When a formula is configured, Tackle automates the contract value calculation and disables the main field dropdown.'
+        )}
+        <Row
+          label={labelWithTooltip('generator_v2_val', 'Contract value', 'The commercial value used to calculate individual installments. Map directly, or click fx to automate the calculation from MRR or ARR.')}
+          type="Number"
+          defaultValue={
+            <div style={{ opacity: formulaApplied ? 0.5 : 1, pointerEvents: formulaApplied ? 'none' : 'auto' }}>
+              <DefaultValueInput
+                value={formulaApplied ? '' : (defaults['generator_v2_val'] || '')}
+                onChange={(next) => setDefaults({ ...defaults, generator_v2_val: next })}
+                placeholder="Enter a value"
+              />
+            </div>
+          }
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '100%' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
+              <div style={{ flex: '1 1 auto', position: 'relative' }}>
+                {formulaApplied ? (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      padding: '0 12px',
+                      height: '40px',
+                      borderRadius: 'var(--border-radius-base)',
+                      border: '1px solid var(--color-neutral-30)',
+                      backgroundColor: 'var(--color-neutral-10)',
+                      color: 'var(--color-neutral-50)',
+                      fontSize: '14px',
+                      fontStyle: 'italic',
+                      cursor: 'not-allowed',
+                      userSelect: 'none',
+                      width: '100%'
+                    }}
+                  >
+                    Formula applied
+                  </div>
+                ) : (
+                  <ComboBox
+                    options={SALESFORCE_FIELDS}
+                    value={mappings['generator_v2_val'] || ''}
+                    onChange={(val) => setMappings({ ...mappings, generator_v2_val: val })}
+                    placeholder="Choose a field"
+                    className="w-full"
+                  />
+                )}
+              </div>
+              
+              <button
+                type="button"
+                onClick={() => setFormulaOpen(true)}
+                style={{
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '4px',
+                  border: formulaApplied ? '1px solid var(--color-blue-70)' : '1px solid var(--color-neutral-30)',
+                  backgroundColor: formulaApplied ? 'var(--color-blue-10)' : 'var(--color-neutral-0)',
+                  cursor: 'pointer',
+                  padding: 0
+                }}
+                title="Configure formula"
+              >
+                <span style={{ fontSize: '15px', fontWeight: 'italic', fontFamily: 'serif', color: 'var(--color-blue-90)' }}>
+                  f<sub>x</sub>
+                </span>
+                {formulaApplied && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: '-3px',
+                      right: '-3px',
+                      width: '8px',
+                      height: '8px',
+                      borderRadius: '50%',
+                      backgroundColor: 'var(--color-blue-70)',
+                      border: '1.5px solid var(--color-neutral-0)'
+                    }}
+                  />
+                )}
+              </button>
+            </div>
+            {formulaApplied && (
+              <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)', marginTop: '2px' }}>
+                Select the formula icon to the right to change or remove the formula.
+              </span>
+            )}
+          </div>
+        </Row>
+        {picklistRow(
+          'generator_v2_freq',
+          labelWithTooltip('generator_v2_freq', 'Payment frequency', 'How often payments are scheduled. Spreads the contract value evenly across installments over the contract duration.'),
+          GENERATOR_FREQUENCY_OPTIONS,
+          'Select a value'
+        )}
+        {structRow(
+          'generator_v2_first_pay_date',
+          labelWithTooltip('generator_v2_first_pay_date', 'Date of first payment', 'The invoice date for the first installment. Subsequent invoices are generated relative to this date based on frequency.'),
+          'Text',
+          'none',
+          'Enter a value'
+        )}
+
         {subHeader('Usage only', 'For contracts that will bill buyers on their usage only.')}
         {structRow('usage_end_date', 'Usage end date', 'Text', 'none')}
 
@@ -1288,6 +1407,353 @@ export function HomePageV3() {
           <Button variant="primary" size="small" onClick={applyCopy} disabled={copyDiff.length === 0}>
             Apply{copyDiff.length > 0 ? ` (${copyDiff.length})` : ''}
           </Button>
+        </div>
+      </div>
+    </>
+  );
+
+  // Formula Configuration drawer (repurposed from co-sell design patterns)
+  const formulaDrawer = formulaOpen && (
+    <>
+      <div
+        onClick={() => setFormulaOpen(false)}
+        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,43,65,0.4)', zIndex: 100 }}
+      />
+      <div
+        role="dialog"
+        aria-label="Configure formula"
+        style={{
+          position: 'fixed',
+          top: 0,
+          right: 0,
+          height: '100vh',
+          width: 'min(480px, 96vw)',
+          zIndex: 101,
+          backgroundColor: 'var(--color-neutral-0)',
+          boxShadow: 'var(--elevation-500R)',
+          display: 'flex',
+          flexDirection: 'column',
+          fontFamily: 'var(--font-family-primary)'
+        }}
+      >
+        {/* Header */}
+        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--color-neutral-20)' }}>
+          <h2 style={{ margin: '0 0 4px 0', fontSize: '18px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
+            Configure formula
+          </h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--color-neutral-70)' }}>
+            <AWSIcon size="small" />
+            <span>Amount for contract value calculation</span>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div style={{ flex: '1 1 auto', overflow: 'auto', padding: '24px' }}>
+          
+          {/* Info Banner */}
+          <div style={{ marginBottom: '20px' }}>
+            <Banner variant="info" borderPosition="top" title="Private offer payment automation">
+              <p style={{ margin: 0, fontSize: '13px', lineHeight: '20px' }}>
+                Use custom formulas to automatically calculate dynamic installment amounts or custom commercial schedules for your AWS private offers. If no formula is saved, Tackle uses your direct Salesforce field mapping.
+              </p>
+            </Banner>
+          </div>
+
+          {/* Formula Card (Green Box) */}
+          <div
+            style={{
+              backgroundColor: '#eafaf7',
+              border: '1px solid #c2f0e8',
+              borderRadius: '6px',
+              padding: '16px',
+              marginBottom: '24px'
+            }}
+          >
+            <div
+              onClick={() => setFormulaExpanded(!formulaExpanded)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                cursor: 'pointer',
+                marginBottom: formulaExpanded ? '12px' : 0
+              }}
+            >
+              <span style={{ fontSize: '14px', fontWeight: 700, color: '#004b3f', fontFamily: 'var(--font-family-primary)' }}>
+                Formula
+              </span>
+              <span style={{ display: 'flex', alignItems: 'center', color: '#004b3f' }}>
+                {formulaExpanded ? <CollapseIcon /> : <ExpandIcon />}
+              </span>
+            </div>
+
+            {/* Formula Expression */}
+            <div
+              style={{
+                fontSize: '15px',
+                fontWeight: 600,
+                color: '#0f4a3e',
+                fontFamily: '"SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace',
+                marginBottom: formulaExpanded ? '16px' : 0,
+                wordBreak: 'break-word',
+                lineHeight: '22px'
+              }}
+            >
+              {formulaType === 'custom_payment' && (
+                <span>(MappedSalesforceField / MappedContractLength) * OptionalConsumptionRate</span>
+              )}
+              {formulaType === 'mrr' && (
+                <span>(MappedSalesforceField * MappedContractLength)</span>
+              )}
+              {formulaType === 'arr' && (
+                <span>(MappedSalesforceField * (MappedContractLength / 12))</span>
+              )}
+              {formulaType === 'tcv' && (
+                <span>MappedSalesforceField</span>
+              )}
+            </div>
+
+            {/* Example Section */}
+            {formulaExpanded && (
+              <div
+                style={{
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #d1eae6',
+                  borderRadius: '6px',
+                  padding: '16px'
+                }}
+              >
+                <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)', marginBottom: '8px' }}>
+                  Example
+                </div>
+                
+                {formulaType === 'custom_payment' && (
+                  <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
+                    Dividing an opportunity's <strong>total contract value (TCV) of $12,000</strong> by <strong>contract term of 12 months</strong>, and multiplying the result by your consumption rate of 15%.
+                  </p>
+                )}
+                {formulaType === 'mrr' && (
+                  <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
+                    Multiplying an opportunity's <strong>monthly recurring revenue (MRR)</strong> of <strong>$1,000</strong> by <strong>contract term of 12 months</strong>.
+                  </p>
+                )}
+                {formulaType === 'arr' && (
+                  <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
+                    Multiplying an opportunity's <strong>annual recurring revenue (ARR)</strong> of <strong>$12,000</strong> by <strong>contract term of 3 years (36 months)</strong>.
+                  </p>
+                )}
+                {formulaType === 'tcv' && (
+                  <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
+                    Mapping an opportunity's <strong>total contract value (TCV)</strong> of <strong>$12,000</strong> directly.
+                  </p>
+                )}
+
+                <div
+                  style={{
+                    fontSize: '16px',
+                    fontWeight: 700,
+                    color: '#0f4a3e',
+                    fontFamily: '"SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace',
+                    marginBottom: '14px'
+                  }}
+                >
+                  {formulaType === 'custom_payment' && <span>(12,000 / 12) * .15</span>}
+                  {formulaType === 'mrr' && <span>(1,000 * 12)</span>}
+                  {formulaType === 'arr' && <span>(12,000 * 3)</span>}
+                  {formulaType === 'tcv' && <span>(12,000)</span>}
+                </div>
+
+                <a
+                  href="https://docs.tackle.io"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    border: '1.5px solid #4f338d',
+                    borderRadius: '4px',
+                    padding: '4px 10px',
+                    color: '#4f338d',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    backgroundColor: '#ffffff',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <span>Learn more</span>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ display: 'block' }}
+                  >
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    <polyline points="15 3 21 3 21 9" />
+                    <line x1="10" y1="14" x2="21" y2="3" />
+                  </svg>
+                </a>
+              </div>
+            )}
+          </div>
+
+          {/* Form Fields */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            
+            {/* Formula Field */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
+                Formula *
+              </label>
+              <ComboBox
+                options={[
+                  { value: 'custom_payment', label: 'Custom Payment Schedule Formula (TCV / Duration * Rate)' },
+                  { value: 'tcv', label: 'Standard (Direct Field Mapping)' },
+                  { value: 'mrr', label: 'Monthly Recurring Revenue * Contract Duration' },
+                  { value: 'arr', label: 'Annual Recurring Revenue * Contract Duration' }
+                ]}
+                value={formulaType}
+                onChange={(val) => {
+                  setFormulaType(val);
+                  if (val === 'custom_payment') setFormulaField('Opportunity > Quote > Total Price');
+                  else if (val === 'mrr') setFormulaField('Opportunity > New MRR');
+                  else if (val === 'arr') setFormulaField('Opportunity > New ARR');
+                  else setFormulaField('Opportunity > Quote > Total Price');
+                }}
+                placeholder="Select formula template"
+                className="w-full"
+              />
+            </div>
+
+            {/* Salesforce Field Selector */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
+                {formulaType === 'custom_payment' && 'Amount for contract value (TCV) calculation *'}
+                {formulaType === 'mrr' && 'Amount for monthly recurring revenue calculation *'}
+                {formulaType === 'arr' && 'Amount for annual recurring revenue calculation *'}
+                {formulaType === 'tcv' && 'Amount for contract value calculation *'}
+              </label>
+              <ComboBox
+                options={[
+                  ...SALESFORCE_FIELDS,
+                  { value: 'Opportunity > New MRR', label: 'Opportunity > New MRR' },
+                  { value: 'Opportunity > New ARR', label: 'Opportunity > New ARR' }
+                ]}
+                value={formulaField}
+                onChange={(val) => setFormulaField(val)}
+                placeholder="Choose a field"
+                className="w-full"
+              />
+              <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)' }}>
+                {formulaType === 'custom_payment' && 'Select the Salesforce field that you use to track total contract value (TCV).'}
+                {formulaType === 'mrr' && 'Select the Salesforce field that you use to track monthly recurring revenue (MRR).'}
+                {formulaType === 'arr' && 'Select the Salesforce field that you use to track annual contract value (ARR/ACV).'}
+                {formulaType === 'tcv' && 'Select the Salesforce field that you use to track total contract value (TCV).'}
+              </span>
+            </div>
+
+            {/* Contract Length (Read-only Note) */}
+            {formulaType !== 'tcv' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
+                  Contract duration
+                </label>
+                <div
+                  style={{
+                    backgroundColor: 'var(--color-neutral-10)',
+                    border: '1px solid var(--color-neutral-30)',
+                    padding: '10px 14px',
+                    borderRadius: '4px',
+                    fontSize: '13px',
+                    color: 'var(--color-neutral-70)'
+                  }}
+                >
+                  12 months <span style={{ color: 'var(--color-neutral-50)' }}>(read-only from Offer duration mapped above)</span>
+                </div>
+                <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)', lineHeight: '16px' }}>
+                  Tackle automatically pulls the contract term from your mapped <strong>Offer duration</strong> field so your calculated contract value stays 100% legal-compliant.
+                </span>
+              </div>
+            )}
+
+            {/* Custom Payment Option Fields */}
+            {formulaType === 'custom_payment' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
+                  Optional consumption rate factor
+                </label>
+                <input
+                  type="text"
+                  value={consumptionRate}
+                  onChange={(e) => setConsumptionRate(e.target.value)}
+                  placeholder="e.g. 15% or 0.15"
+                  style={{
+                    width: '100%',
+                    height: '40px',
+                    padding: '0 12px',
+                    border: '1px solid var(--color-neutral-30)',
+                    borderRadius: 'var(--border-radius-base)',
+                    fontSize: '14px',
+                    fontFamily: 'var(--font-family-primary)',
+                    color: 'var(--color-neutral-100)',
+                    boxSizing: 'border-box'
+                  }}
+                />
+                <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)', lineHeight: '16px' }}>
+                  Provide a static percentage factor (e.g., 15% or 0.15) or map this to a custom Salesforce percentage field containing the multiplier.
+                </span>
+              </div>
+            )}
+
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '16px 24px',
+            borderTop: '1px solid var(--color-neutral-20)'
+          }}
+        >
+          <div>
+            {formulaApplied && (
+              <Button
+                variant="secondary"
+                size="small"
+                onClick={() => {
+                  setFormulaApplied(false);
+                  setFormulaOpen(false);
+                }}
+                style={{ color: 'var(--color-red-70)', borderColor: 'var(--color-red-40)' }}
+              >
+                Remove formula
+              </Button>
+            )}
+          </div>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <Button variant="secondary" size="small" onClick={() => setFormulaOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              size="small"
+              onClick={() => {
+                setFormulaApplied(true);
+                setFormulaOpen(false);
+              }}
+            >
+              Save formula
+            </Button>
+          </div>
         </div>
       </div>
     </>
@@ -2008,6 +2474,7 @@ export function HomePageV3() {
       </div>
 
       {copyDrawer}
+      {formulaDrawer}
       {skuMapModal}
       {feePricingModal}
     </div>
