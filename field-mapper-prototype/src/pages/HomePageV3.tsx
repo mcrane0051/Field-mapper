@@ -961,7 +961,7 @@ export function HomePageV3() {
         {structRow(
           'generator_first_pay_date',
           labelWithTooltip('generator_first_pay_date', 'Date of first payment', 'The invoice date for the first installment. Subsequent invoices are generated relative to this date based on frequency.'),
-          'Date',
+          'Text',
           'none',
           'Enter a value'
         )}
