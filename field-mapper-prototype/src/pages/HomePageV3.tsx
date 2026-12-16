@@ -1528,22 +1528,22 @@ export function HomePageV3() {
                 
                 {formulaType === 'custom_payment' && (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Dividing an opportunity's <strong>total contract value (TCV) of $12,000</strong> by <strong>contract term of 12 months</strong>.
+                    Dividing your Salesforce field value (TCV) of <strong>$12,000</strong> by contract term of <strong>12 months</strong>.
                   </p>
                 )}
                 {formulaType === 'mrr' && (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Multiplying an opportunity's <strong>monthly recurring revenue (MRR)</strong> of <strong>$1,000</strong> by <strong>contract term of 12 months</strong>.
+                    Multiplying your Salesforce field value (MRR) of <strong>$12,000</strong> by contract term of <strong>12 months</strong>.
                   </p>
                 )}
                 {formulaType === 'arr' && (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Multiplying an opportunity's <strong>annual recurring revenue (ARR)</strong> of <strong>$12,000</strong> by <strong>contract term of 3 years (36 months)</strong>.
+                    Multiplying your Salesforce field value (ARR) of <strong>$12,000</strong> by contract term of <strong>3 years (36 months)</strong>.
                   </p>
                 )}
                 {formulaType === 'tcv' && (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Mapping an opportunity's <strong>total contract value (TCV)</strong> of <strong>$12,000</strong> directly.
+                    Mapping your Salesforce field value (TCV) of <strong>$12,000</strong> directly.
                   </p>
                 )}
 
@@ -1556,10 +1556,10 @@ export function HomePageV3() {
                     marginBottom: '14px'
                   }}
                 >
-                  {formulaType === 'custom_payment' && <span>(12,000 / 12)</span>}
-                  {formulaType === 'mrr' && <span>(1,000 * 12)</span>}
-                  {formulaType === 'arr' && <span>(12,000 * 3)</span>}
-                  {formulaType === 'tcv' && <span>(12,000)</span>}
+                  {formulaType === 'custom_payment' && <span>(12,000 / 12) = $1,000</span>}
+                  {formulaType === 'mrr' && <span>(12,000 * 12) = $144,000</span>}
+                  {formulaType === 'arr' && <span>(12,000 * 3) = $36,000</span>}
+                  {formulaType === 'tcv' && <span>(12,000) = $12,000</span>}
                 </div>
 
                 <a
