@@ -515,7 +515,7 @@ export function HomePageV3() {
   const [formulaApplied, setFormulaApplied] = useState(true);
   const [formulaType, setFormulaType] = useState('mrr');
   const [formulaField, setFormulaField] = useState('Opportunity > New MRR');
-  const [formulaExpanded, setFormulaExpanded] = useState(true);
+  const [formulaExpanded, setFormulaExpanded] = useState(false);
   const [hoveredCommon, setHoveredCommon] = useState<string | null>(null);
   const [hoveredHelp, setHoveredHelp] = useState<string | null>(null);
   const [saveAlert, setSaveAlert] = useState<string | null>(null);
@@ -1612,18 +1612,34 @@ export function HomePageV3() {
               </label>
               <ComboBox
                 options={[
-                  { value: 'tcv', label: 'Total Contract Value (TCV)' },
-                  { value: 'mrr', label: 'Monthly Recurring Revenue (MRR)' },
-                  { value: 'arr', label: 'Annual Recurring Revenue (ARR)' },
-                  { value: 'custom_payment', label: 'Installment Rate (TCV / Duration)' }
+                  { value: 'Total Contract Value (TCV)', label: 'Total Contract Value (TCV)' },
+                  { value: 'Monthly Recurring Revenue (MRR)', label: 'Monthly Recurring Revenue (MRR)' },
+                  { value: 'Annual Recurring Revenue (ARR)', label: 'Annual Recurring Revenue (ARR)' },
+                  { value: 'Installment Rate (TCV / Duration)', label: 'Installment Rate (TCV / Duration)' }
                 ]}
-                value={formulaType}
+                value={
+                  formulaType === 'tcv'
+                    ? 'Total Contract Value (TCV)'
+                    : formulaType === 'mrr'
+                    ? 'Monthly Recurring Revenue (MRR)'
+                    : formulaType === 'arr'
+                    ? 'Annual Recurring Revenue (ARR)'
+                    : 'Installment Rate (TCV / Duration)'
+                }
                 onChange={(val) => {
-                  setFormulaType(val);
-                  if (val === 'custom_payment') setFormulaField('Opportunity > Quote > Total Price');
-                  else if (val === 'mrr') setFormulaField('Opportunity > New MRR');
-                  else if (val === 'arr') setFormulaField('Opportunity > New ARR');
-                  else setFormulaField('Opportunity > Quote > Total Price');
+                  if (val === 'Total Contract Value (TCV)') {
+                    setFormulaType('tcv');
+                    setFormulaField('Opportunity > Quote > Total Price');
+                  } else if (val === 'Monthly Recurring Revenue (MRR)') {
+                    setFormulaType('mrr');
+                    setFormulaField('Opportunity > New MRR');
+                  } else if (val === 'Annual Recurring Revenue (ARR)') {
+                    setFormulaType('arr');
+                    setFormulaField('Opportunity > New ARR');
+                  } else if (val === 'Installment Rate (TCV / Duration)') {
+                    setFormulaType('custom_payment');
+                    setFormulaField('Opportunity > Quote > Total Price');
+                  }
                 }}
                 placeholder="Select field interpretation"
                 className="w-full"
