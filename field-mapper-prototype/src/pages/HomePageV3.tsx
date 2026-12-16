@@ -57,6 +57,18 @@ const LISTING_DEFAULT_OPTIONS = asOpt(['Hooli Premium', 'Hooli Basic', 'Hooli St
 const PAYMENT_MODEL_OPTIONS = asOpt(['Paid upfront', 'Payment schedule', 'Usage-based']);
 const CONTRACT_START_OPTIONS = asOpt(['On offer acceptance', 'On subscription', 'Custom date']);
 const CURRENCY_OPTIONS = asOpt(['USD', 'EUR', 'GBP', 'JPY']);
+
+const CONTRACT_VALUE_TYPE_OPTIONS = asOpt([
+  'Total contract value (TCV)',
+  'Annual contract value (ACV)',
+  'Monthly recurring revenue (MRR)'
+]);
+const GENERATOR_FREQUENCY_OPTIONS = asOpt([
+  'Monthly',
+  'Quarterly',
+  'Annually',
+  'Paid upfront'
+]);
 const SF_CONTACT_OBJECT_OPTIONS = asOpt([SF.contactRoles]);
 const SF_LINE_ITEM_OBJECT_OPTIONS = asOpt([SF.quoteLineItems]);
 
@@ -160,10 +172,15 @@ const INITIAL_DIRECT_MAPPINGS: Record<string, string> = {
   usage_fee: 'QuoteLineItems > Fee Amount',
   eula_version: SF.expiration,
   marketplace_fee: SF.startDate,
-  notify_emails: SF.contactEmail
+  notify_emails: SF.contactEmail,
+  generator_val: SF.awsId,
+  generator_freq: SF.startDate,
+  generator_first_pay_date: SF.startDate
 };
 const INITIAL_DIRECT_DEFAULTS: Record<string, string> = {
-  offer_name: '{Opportunity > Account > Account Name} - Private Offer'
+  offer_name: '{Opportunity > Account > Account Name} - Private Offer',
+  generator_val_type: 'Total contract value (TCV)',
+  generator_freq: 'Monthly'
 };
 
 // Partner offer starts PARTIALLY mapped, with a few values that DIFFER from Direct,
@@ -175,7 +192,9 @@ const INITIAL_PARTNER_MAPPINGS: Record<string, string> = {
   deadline: SF.startDate // differs from Direct (expiration) → "Overwrites"
 };
 const INITIAL_PARTNER_DEFAULTS: Record<string, string> = {
-  offer_name: '{Opportunity > Account > Account Name} Private Offer - CPPO' // CPPO divergence → "Overwrites"
+  offer_name: '{Opportunity > Account > Account Name} Private Offer - CPPO', // CPPO divergence → "Overwrites"
+  generator_val_type: 'Total contract value (TCV)',
+  generator_freq: 'Monthly'
 };
 
 const ACCOUNT_SETTINGS_TABS = [
@@ -489,7 +508,52 @@ export function HomePageV3() {
 
   const [copyOpen, setCopyOpen] = useState(false);
   const [hoveredCommon, setHoveredCommon] = useState<string | null>(null);
+  const [hoveredHelp, setHoveredHelp] = useState<string | null>(null);
   const [saveAlert, setSaveAlert] = useState<string | null>(null);
+
+  const labelWithTooltip = (labelKey: string, labelText: string, tooltipText: string) => {
+    return (
+      <span
+        style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'default', position: 'relative' }}
+        onMouseEnter={() => setHoveredHelp(labelKey)}
+        onMouseLeave={() => setHoveredHelp(null)}
+      >
+        <span style={{
+          fontFamily: 'var(--font-family-primary)',
+          fontSize: '12px',
+          fontWeight: 700,
+          lineHeight: '20px',
+          color: 'var(--Neutral-Neutral-70)'
+        }}>
+          {labelText}
+        </span>
+        <HelpIcon size="small" style={{ color: 'var(--color-neutral-50)', cursor: 'pointer' }} />
+        {hoveredHelp === labelKey && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '24px',
+              left: 0,
+              width: '240px',
+              zIndex: 110,
+              padding: '12px',
+              borderRadius: '4px',
+              backgroundColor: 'var(--color-neutral-100)',
+              color: 'var(--color-neutral-0)',
+              boxShadow: 'var(--elevation-400)',
+              fontFamily: 'var(--font-family-primary)',
+              fontSize: '12px',
+              lineHeight: '20px',
+              fontWeight: 'normal',
+              textAlign: 'left'
+            }}
+          >
+            {tooltipText}
+          </div>
+        )}
+      </span>
+    );
+  };
 
   const [skuMapOpen, setSkuMapOpen] = useState(false);
   // Each Salesforce Product Code can map to MULTIPLE AWS SKUs (same dimension may
@@ -583,7 +647,7 @@ export function HomePageV3() {
 
   const structRow = (
     key: string,
-    label: string,
+    label: ReactNode,
     type: string,
     defaultCell: 'input' | 'none' = 'input',
     placeholder = 'Enter a value',
@@ -609,7 +673,7 @@ export function HomePageV3() {
 
   const picklistRow = (
     key: string,
-    label: string,
+    label: ReactNode,
     options: Array<{ value: string; label: string }>,
     placeholder = 'Select a value'
   ) => (
@@ -865,11 +929,42 @@ export function HomePageV3() {
 
         {subHeader(
           'Payment schedule',
-          'Lets buyers pay in installments throughout the course of their contract. Select the Salesforce object that stores it, then map the fields below.'
+          'Lets buyers pay in installments throughout the course of their contract. Select the Salesforce object that stores the schedule line items. Tackle will first check to see if a schedule exists on the opportunity. If none are found, then a schedule will be generated if the payment schedule generator fields are mapped.'
         )}
         {parentObjectRow('payment_schedule_obj', 'Salesforce object for payment schedule', SF_LINE_ITEM_OBJECT_OPTIONS)}
         {structRow('invoice_date', 'Invoice date', 'Text', 'none', 'Enter a value', 'payment_schedule_obj')}
         {structRow('payment_amt', 'Payment amount', 'Text', 'none', 'Enter a value', 'payment_schedule_obj')}
+
+        {subHeader(
+          'Payment schedule generator',
+          'Generates an installment schedule from opportunity values when no schedule exists on the opportunity. Configure how Tackle should calculate the payments and when to send the first invoice.'
+        )}
+        {picklistRow(
+          'generator_val_type',
+          labelWithTooltip('generator_val_type', 'Contract value type', 'How Tackle should interpret the mapped contract value when building the schedule.'),
+          CONTRACT_VALUE_TYPE_OPTIONS,
+          'Select a value'
+        )}
+        {structRow(
+          'generator_val',
+          labelWithTooltip('generator_val', 'Contract value', 'The Salesforce field storing the commercial value used to calculate individual installments.'),
+          'Number',
+          'none',
+          'Enter a value'
+        )}
+        {picklistRow(
+          'generator_freq',
+          labelWithTooltip('generator_freq', 'Payment frequency', 'How often payments are scheduled. Spreads the contract value evenly across installments over the contract duration.'),
+          GENERATOR_FREQUENCY_OPTIONS,
+          'Select a value'
+        )}
+        {structRow(
+          'generator_first_pay_date',
+          labelWithTooltip('generator_first_pay_date', 'Date of first payment', 'The invoice date for the first installment. Subsequent invoices are generated relative to this date based on frequency.'),
+          'Date',
+          'none',
+          'Enter a value'
+        )}
 
         {subHeader('Usage only', 'For contracts that will bill buyers on their usage only.')}
         {structRow('usage_end_date', 'Usage end date', 'Text', 'none')}
