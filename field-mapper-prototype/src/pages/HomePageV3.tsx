@@ -980,7 +980,7 @@ export function HomePageV3() {
           'An alternative concept aligning with the Co-Sell Field Mapper. When a formula is configured, Tackle automates the contract value calculation and disables the main field dropdown.'
         )}
         <Row
-          label={labelWithTooltip('generator_v2_val', 'Contract value', 'The commercial value used to calculate individual installments. Map directly, or click fx to automate the calculation from MRR or ARR.')}
+          label={labelWithTooltip('generator_v2_val', 'Payment amount', 'The dollar amount of each generated installment invoice. Map directly, or click fx to calculate it automatically by dividing your Salesforce TCV field by the contract term.')}
           type="Number"
           defaultValue={
             <div style={{ opacity: formulaApplied ? 0.5 : 1, pointerEvents: formulaApplied ? 'none' : 'auto' }}>
@@ -1442,7 +1442,7 @@ export function HomePageV3() {
           </h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--color-neutral-70)' }}>
             <AWSIcon size="small" />
-            <span>Amount for contract value calculation</span>
+            <span>Amount for payment installment calculation</span>
           </div>
         </div>
 
