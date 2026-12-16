@@ -173,9 +173,9 @@ const INITIAL_DIRECT_MAPPINGS: Record<string, string> = {
   eula_version: SF.expiration,
   marketplace_fee: SF.startDate,
   notify_emails: SF.contactEmail,
-  generator_val: SF.awsId,
-  generator_freq: SF.startDate,
-  generator_first_pay_date: SF.startDate
+  generator_val: SF.quoteTotalPrice,
+  generator_freq: SF.quotePaymentTerms,
+  generator_first_pay_date: SF.quoteFirstPaymentDate
 };
 const INITIAL_DIRECT_DEFAULTS: Record<string, string> = {
   offer_name: '{Opportunity > Account > Account Name} - Private Offer',
