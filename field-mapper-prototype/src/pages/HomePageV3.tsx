@@ -514,8 +514,9 @@ export function HomePageV3() {
   const [formulaOpen, setFormulaOpen] = useState(false);
   const [formulaApplied, setFormulaApplied] = useState(true);
   const [formulaType, setFormulaType] = useState('mrr');
-  const [formulaField, setFormulaField] = useState('Opportunity > New MRR');
   const [formulaExpanded, setFormulaExpanded] = useState(false);
+  const [formulaAmountField, setFormulaAmountField] = useState('Opportunity > Quote > Amount');
+  const [formulaDurationField, setFormulaDurationField] = useState('Opportunity > Quote > Contract Term');
   const showFormulaGeneratorSection = true;
   const [hoveredCommon, setHoveredCommon] = useState<string | null>(null);
   const [hoveredHelp, setHoveredHelp] = useState<string | null>(null);
@@ -1443,24 +1444,53 @@ export function HomePageV3() {
         {/* Header */}
         <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--color-neutral-20)' }}>
           <h2 style={{ margin: '0 0 4px 0', fontSize: '18px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
-            Configure value interpretation
+            Configure formula
           </h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--color-neutral-70)' }}>
             <AWSIcon size="small" />
-            <span>Specify how Tackle should interpret the mapped Salesforce field</span>
+            <span style={{ fontWeight: 600 }}>Convert amount to total contract value</span>
           </div>
         </div>
 
         {/* Content */}
         <div style={{ flex: '1 1 auto', overflow: 'auto', padding: '24px' }}>
           
-          {/* Info Banner */}
-          <div style={{ marginBottom: '20px' }}>
-            <Banner variant="info" borderPosition="top" title="Value interpretation rule">
-              <p style={{ margin: 0, fontSize: '13px', lineHeight: '20px' }}>
-                Configure how Tackle should interpret your mapped Salesforce field value. For example, if you track monthly recurring revenue (MRR), Tackle can automatically calculate the total contract value using your deal duration. If no rule is saved, Tackle maps the field value directly.
-              </p>
-            </Banner>
+          {/* Info Card styled exactly like Figma */}
+          <div
+            style={{
+              backgroundColor: 'var(--color-neutral-0)',
+              border: '1px solid var(--color-neutral-20)',
+              borderTop: '4px solid var(--color-blue-50)',
+              borderRadius: '4px',
+              padding: '16px 20px',
+              marginBottom: '20px',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '12px'
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '18px',
+                height: '18px',
+                borderRadius: '50%',
+                backgroundColor: 'var(--color-blue-50)',
+                color: '#ffffff',
+                fontSize: '11px',
+                fontWeight: 'bold',
+                fontFamily: 'sans-serif',
+                flexShrink: 0,
+                marginTop: '1px'
+              }}
+            >
+              i
+            </div>
+            <div style={{ fontWeight: 600, fontSize: '13px', lineHeight: '18px', color: 'var(--color-neutral-90)' }}>
+              If you do not configure and save this formula, Tackle will use the full amount from the Salesforce field that you map to Amount as the TCV.
+            </div>
           </div>
 
           {/* Formula Card (Green Box) */}
@@ -1468,7 +1498,7 @@ export function HomePageV3() {
             style={{
               backgroundColor: '#eafaf7',
               border: '1px solid #c2f0e8',
-              borderRadius: '6px',
+              borderRadius: '4px',
               padding: '16px',
               marginBottom: '24px'
             }}
@@ -1480,13 +1510,13 @@ export function HomePageV3() {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 cursor: 'pointer',
-                marginBottom: formulaExpanded ? '12px' : 0
+                marginBottom: '8px'
               }}
             >
-              <span style={{ fontSize: '14px', fontWeight: 700, color: '#004b3f', fontFamily: 'var(--font-family-primary)' }}>
-                Applied calculation rule
+              <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-neutral-90)' }}>
+                Formula
               </span>
-              <span style={{ display: 'flex', alignItems: 'center', color: '#004b3f' }}>
+              <span style={{ display: 'flex', alignItems: 'center', color: '#00875a' }}>
                 {formulaExpanded ? <CollapseIcon /> : <ExpandIcon />}
               </span>
             </div>
@@ -1496,21 +1526,21 @@ export function HomePageV3() {
               style={{
                 fontSize: '15px',
                 fontWeight: 600,
-                color: '#0f4a3e',
-                fontFamily: '"SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace',
+                color: '#006644',
+                fontFamily: 'var(--font-family-code)',
                 marginBottom: formulaExpanded ? '16px' : 0,
                 wordBreak: 'break-word',
                 lineHeight: '22px'
               }}
             >
               {formulaType === 'custom_payment' && (
-                <span>(MappedSalesforceField / MappedContractLength)</span>
+                <span>(MappedSalesforceField / MappedOfferDuration)</span>
               )}
               {formulaType === 'mrr' && (
-                <span>(MappedSalesforceField * MappedContractLength)</span>
+                <span>(MappedSalesforceField * MappedOfferDuration)</span>
               )}
               {formulaType === 'arr' && (
-                <span>(MappedSalesforceField * (MappedContractLength / 12))</span>
+                <span>(MappedSalesforceField * (MappedOfferDuration / 12))</span>
               )}
               {formulaType === 'tcv' && (
                 <span>MappedSalesforceField</span>
@@ -1523,7 +1553,7 @@ export function HomePageV3() {
                 style={{
                   backgroundColor: '#ffffff',
                   border: '1px solid #d1eae6',
-                  borderRadius: '6px',
+                  borderRadius: '4px',
                   padding: '16px'
                 }}
               >
@@ -1533,22 +1563,22 @@ export function HomePageV3() {
                 
                 {formulaType === 'custom_payment' && (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Dividing your Salesforce field value (TCV) of <strong>$12,000</strong> by contract term of <strong>12 months</strong>.
+                    Dividing your Salesforce field value of <strong>$12,000</strong> by contract term of <strong>12 months</strong>.
                   </p>
                 )}
                 {formulaType === 'mrr' && (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Multiplying your Salesforce field value (MRR) of <strong>$12,000</strong> by contract term of <strong>12 months</strong>.
+                    Multiplying your Salesforce field value of <strong>$12,000</strong> by contract term of <strong>12 months</strong>.
                   </p>
                 )}
                 {formulaType === 'arr' && (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Multiplying your Salesforce field value (ARR) of <strong>$12,000</strong> by contract term of <strong>3 years (36 months)</strong>.
+                    Multiplying your Salesforce field value of <strong>$12,000</strong> by contract term of <strong>3 years (36 months)</strong>.
                   </p>
                 )}
                 {formulaType === 'tcv' && (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Mapping your Salesforce field value (TCV) of <strong>$12,000</strong> directly.
+                    Mapping your Salesforce field value of <strong>$12,000</strong> directly.
                   </p>
                 )}
 
@@ -1556,8 +1586,8 @@ export function HomePageV3() {
                   style={{
                     fontSize: '16px',
                     fontWeight: 700,
-                    color: '#0f4a3e',
-                    fontFamily: '"SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace',
+                    color: '#006644',
+                    fontFamily: 'var(--font-family-code)',
                     marginBottom: '14px'
                   }}
                 >
@@ -1610,16 +1640,56 @@ export function HomePageV3() {
           {/* Form Fields */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             
-            {/* Formula Field */}
+            {/* Amount for TCV calculation */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
-                What does the value in this field represent? *
+                Amount for TCV calculation *
               </label>
               <ComboBox
                 options={[
-                  { value: 'Total Contract Value (TCV)', label: 'Total Contract Value (TCV)' },
+                  ...SALESFORCE_FIELDS,
+                  { value: 'Opportunity > New MRR', label: 'Opportunity > New MRR' },
+                  { value: 'Opportunity > New ARR', label: 'Opportunity > New ARR' }
+                ]}
+                value={formulaAmountField}
+                onChange={(val) => setFormulaAmountField(val)}
+                placeholder="Choose a field"
+                className="w-full"
+              />
+              <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)' }}>
+                Select the Salesforce field that has the amount on your opportunity.
+              </span>
+            </div>
+
+            {/* Offer duration */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
+                Offer duration *
+              </label>
+              <div style={{ pointerEvents: 'none', opacity: 0.7 }}>
+                <ComboBox
+                  options={SALESFORCE_FIELDS}
+                  value={formulaDurationField}
+                  onChange={(val) => setFormulaDurationField(val)}
+                  placeholder="Choose a field"
+                  className="w-full"
+                />
+              </div>
+              <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)' }}>
+                Select the Salesforce field that has the amount on your opportunity.
+              </span>
+            </div>
+
+            {/* What does the amount represent? */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
+                What does the amount represent? *
+              </label>
+              <ComboBox
+                options={[
                   { value: 'Monthly Recurring Revenue (MRR)', label: 'Monthly Recurring Revenue (MRR)' },
                   { value: 'Annual Recurring Revenue (ARR)', label: 'Annual Recurring Revenue (ARR)' },
+                  { value: 'Total Contract Value (TCV)', label: 'Total Contract Value (TCV)' },
                   { value: 'Installment Rate (TCV / Duration)', label: 'Installment Rate (TCV / Duration)' }
                 ]}
                 value={
@@ -1634,74 +1704,21 @@ export function HomePageV3() {
                 onChange={(val) => {
                   if (val === 'Total Contract Value (TCV)') {
                     setFormulaType('tcv');
-                    setFormulaField('Opportunity > Quote > Total Price');
                   } else if (val === 'Monthly Recurring Revenue (MRR)') {
                     setFormulaType('mrr');
-                    setFormulaField('Opportunity > New MRR');
                   } else if (val === 'Annual Recurring Revenue (ARR)') {
                     setFormulaType('arr');
-                    setFormulaField('Opportunity > New ARR');
                   } else if (val === 'Installment Rate (TCV / Duration)') {
                     setFormulaType('custom_payment');
-                    setFormulaField('Opportunity > Quote > Total Price');
                   }
                 }}
                 placeholder="Select field interpretation"
                 className="w-full"
               />
-            </div>
-
-            {/* Salesforce Field Selector */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
-                {formulaType === 'custom_payment' && 'Salesforce field for TCV *'}
-                {formulaType === 'mrr' && 'Salesforce field for MRR *'}
-                {formulaType === 'arr' && 'Salesforce field for ARR *'}
-                {formulaType === 'tcv' && 'Salesforce field for contract value *'}
-              </label>
-              <ComboBox
-                options={[
-                  ...SALESFORCE_FIELDS,
-                  { value: 'Opportunity > New MRR', label: 'Opportunity > New MRR' },
-                  { value: 'Opportunity > New ARR', label: 'Opportunity > New ARR' }
-                ]}
-                value={formulaField}
-                onChange={(val) => setFormulaField(val)}
-                placeholder="Choose a field"
-                className="w-full"
-              />
               <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)' }}>
-                {formulaType === 'custom_payment' && 'Select the Salesforce field containing the total contract value (TCV) to use in the calculation.'}
-                {formulaType === 'mrr' && 'Select the Salesforce field containing the monthly recurring revenue (MRR) to use in the calculation.'}
-                {formulaType === 'arr' && 'Select the Salesforce field containing the annual recurring revenue (ARR) to use in the calculation.'}
-                {formulaType === 'tcv' && 'Select the Salesforce field containing the contract value.'}
+                Select the Salesforce field that has the amount on your opportunity.
               </span>
             </div>
-
-            {/* Contract Length (Read-only Note) */}
-            {formulaType !== 'tcv' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
-                  Contract duration
-                </label>
-                <div
-                  style={{
-                    backgroundColor: 'var(--color-neutral-10)',
-                    border: '1px solid var(--color-neutral-30)',
-                    padding: '10px 14px',
-                    borderRadius: '4px',
-                    fontSize: '13px',
-                    color: 'var(--color-neutral-70)'
-                  }}
-                >
-                  12 months <span style={{ color: 'var(--color-neutral-50)' }}>(read-only from Offer duration mapped above)</span>
-                </div>
-                <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)', lineHeight: '16px' }}>
-                  Tackle automatically pulls the contract term from your mapped <strong>Offer duration</strong> field so your calculated contract value stays 100% legal-compliant.
-                </span>
-              </div>
-            )}
-
 
           </div>
         </div>
@@ -1736,14 +1753,30 @@ export function HomePageV3() {
               Cancel
             </Button>
             <Button
+              variant="secondary"
+              size="small"
+              onClick={() => {
+                setSaveAlert(`Formula preview calculated successfully! Simulated value: ${
+                  formulaType === 'mrr' ? '$144,000' : formulaType === 'arr' ? '$36,000' : formulaType === 'tcv' ? '$12,000' : '$1,000'
+                }`);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(() => setSaveAlert(null), 5000);
+              }}
+            >
+              Preview
+            </Button>
+            <Button
               variant="primary"
               size="small"
               onClick={() => {
                 setFormulaApplied(true);
                 setFormulaOpen(false);
+                setSaveAlert('Formula calculation successfully saved!');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(() => setSaveAlert(null), 5000);
               }}
             >
-              Save formula
+              Save
             </Button>
           </div>
         </div>
