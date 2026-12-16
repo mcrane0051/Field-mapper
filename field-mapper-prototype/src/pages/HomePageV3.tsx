@@ -1438,11 +1438,11 @@ export function HomePageV3() {
         {/* Header */}
         <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--color-neutral-20)' }}>
           <h2 style={{ margin: '0 0 4px 0', fontSize: '18px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
-            Configure formula
+            Configure value interpretation
           </h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--color-neutral-70)' }}>
             <AWSIcon size="small" />
-            <span>Amount for contract value calculation</span>
+            <span>Specify how Tackle should interpret the mapped Salesforce field</span>
           </div>
         </div>
 
@@ -1451,9 +1451,9 @@ export function HomePageV3() {
           
           {/* Info Banner */}
           <div style={{ marginBottom: '20px' }}>
-            <Banner variant="info" borderPosition="top" title="Private offer payment automation">
+            <Banner variant="info" borderPosition="top" title="Value interpretation rule">
               <p style={{ margin: 0, fontSize: '13px', lineHeight: '20px' }}>
-                Use custom formulas to automatically calculate dynamic installment amounts or custom commercial schedules for your AWS private offers. If no formula is saved, Tackle uses your direct Salesforce field mapping.
+                Configure how Tackle should interpret your mapped Salesforce field value. For example, if you track monthly recurring revenue (MRR), Tackle can automatically calculate the total contract value using your deal duration. If no rule is saved, Tackle maps the field value directly.
               </p>
             </Banner>
           </div>
@@ -1479,7 +1479,7 @@ export function HomePageV3() {
               }}
             >
               <span style={{ fontSize: '14px', fontWeight: 700, color: '#004b3f', fontFamily: 'var(--font-family-primary)' }}>
-                Formula
+                Applied calculation rule
               </span>
               <span style={{ display: 'flex', alignItems: 'center', color: '#004b3f' }}>
                 {formulaExpanded ? <CollapseIcon /> : <ExpandIcon />}
@@ -1608,14 +1608,14 @@ export function HomePageV3() {
             {/* Formula Field */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
-                Formula *
+                What does the value in this field represent? *
               </label>
               <ComboBox
                 options={[
-                  { value: 'custom_payment', label: 'Custom Payment Schedule Formula (TCV / Duration)' },
-                  { value: 'tcv', label: 'Standard (Direct Field Mapping)' },
-                  { value: 'mrr', label: 'Monthly Recurring Revenue * Contract Duration' },
-                  { value: 'arr', label: 'Annual Recurring Revenue * Contract Duration' }
+                  { value: 'tcv', label: 'Total Contract Value (TCV)' },
+                  { value: 'mrr', label: 'Monthly Recurring Revenue (MRR)' },
+                  { value: 'arr', label: 'Annual Recurring Revenue (ARR)' },
+                  { value: 'custom_payment', label: 'Installment Rate (TCV / Duration)' }
                 ]}
                 value={formulaType}
                 onChange={(val) => {
@@ -1625,7 +1625,7 @@ export function HomePageV3() {
                   else if (val === 'arr') setFormulaField('Opportunity > New ARR');
                   else setFormulaField('Opportunity > Quote > Total Price');
                 }}
-                placeholder="Select formula template"
+                placeholder="Select field interpretation"
                 className="w-full"
               />
             </div>
