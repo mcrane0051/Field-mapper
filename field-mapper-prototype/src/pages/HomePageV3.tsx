@@ -516,7 +516,7 @@ export function HomePageV3() {
   const [formulaType, setFormulaType] = useState('mrr');
   const [formulaField, setFormulaField] = useState('Opportunity > New MRR');
   const [formulaExpanded, setFormulaExpanded] = useState(false);
-  const showFormulaGeneratorSection = false;
+  const showFormulaGeneratorSection = true;
   const [hoveredCommon, setHoveredCommon] = useState<string | null>(null);
   const [hoveredHelp, setHoveredHelp] = useState<string | null>(null);
   const [saveAlert, setSaveAlert] = useState<string | null>(null);
