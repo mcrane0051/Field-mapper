@@ -516,6 +516,7 @@ export function HomePageV3() {
   const [formulaType, setFormulaType] = useState('mrr');
   const [formulaField, setFormulaField] = useState('Opportunity > New MRR');
   const [formulaExpanded, setFormulaExpanded] = useState(false);
+  const showFormulaGeneratorSection = false;
   const [hoveredCommon, setHoveredCommon] = useState<string | null>(null);
   const [hoveredHelp, setHoveredHelp] = useState<string | null>(null);
   const [saveAlert, setSaveAlert] = useState<string | null>(null);
@@ -975,113 +976,117 @@ export function HomePageV3() {
           'Enter a value'
         )}
 
-        {subHeader(
-          'Payment schedule generator (with formula calculation)',
-          'An alternative concept aligning with the Co-Sell Field Mapper. When a formula is configured, Tackle automates the contract value calculation and disables the main field dropdown.'
-        )}
-        <Row
-          label={labelWithTooltip('generator_v2_val', 'Contract value', 'The commercial value used to calculate individual installments. Map directly, or click fx to automate the calculation from MRR or ARR.')}
-          type="Number"
-          defaultValue={
-            <div style={{ opacity: formulaApplied ? 0.5 : 1, pointerEvents: formulaApplied ? 'none' : 'auto' }}>
-              <DefaultValueInput
-                value={formulaApplied ? '' : (defaults['generator_v2_val'] || '')}
-                onChange={(next) => setDefaults({ ...defaults, generator_v2_val: next })}
-                placeholder="Enter a value"
-              />
-            </div>
-          }
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '100%' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
-              <div style={{ flex: '1 1 auto', position: 'relative' }}>
-                {formulaApplied ? (
-                  <div
+        {showFormulaGeneratorSection && (
+          <>
+            {subHeader(
+              'Payment schedule generator (with formula calculation)',
+              'An alternative concept aligning with the Co-Sell Field Mapper. When a formula is configured, Tackle automates the contract value calculation and disables the main field dropdown.'
+            )}
+            <Row
+              label={labelWithTooltip('generator_v2_val', 'Contract value', 'The commercial value used to calculate individual installments. Map directly, or click fx to automate the calculation from MRR or ARR.')}
+              type="Number"
+              defaultValue={
+                <div style={{ opacity: formulaApplied ? 0.5 : 1, pointerEvents: formulaApplied ? 'none' : 'auto' }}>
+                  <DefaultValueInput
+                    value={formulaApplied ? '' : (defaults['generator_v2_val'] || '')}
+                    onChange={(next) => setDefaults({ ...defaults, generator_v2_val: next })}
+                    placeholder="Enter a value"
+                  />
+                </div>
+              }
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '100%' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
+                  <div style={{ flex: '1 1 auto', position: 'relative' }}>
+                    {formulaApplied ? (
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          padding: '0 12px',
+                          height: '40px',
+                          borderRadius: 'var(--border-radius-base)',
+                          border: '1px solid var(--color-neutral-30)',
+                          backgroundColor: 'var(--color-neutral-10)',
+                          color: 'var(--color-neutral-50)',
+                          fontSize: '14px',
+                          fontStyle: 'italic',
+                          cursor: 'not-allowed',
+                          userSelect: 'none',
+                          width: '100%'
+                        }}
+                      >
+                        Formula applied
+                      </div>
+                    ) : (
+                      <ComboBox
+                        options={SALESFORCE_FIELDS}
+                        value={mappings['generator_v2_val'] || ''}
+                        onChange={(val) => setMappings({ ...mappings, generator_v2_val: val })}
+                        placeholder="Choose a field"
+                        className="w-full"
+                      />
+                    )}
+                  </div>
+                  
+                  <button
+                    type="button"
+                    onClick={() => setFormulaOpen(true)}
                     style={{
+                      position: 'relative',
                       display: 'flex',
                       alignItems: 'center',
-                      padding: '0 12px',
-                      height: '40px',
-                      borderRadius: 'var(--border-radius-base)',
-                      border: '1px solid var(--color-neutral-30)',
-                      backgroundColor: 'var(--color-neutral-10)',
-                      color: 'var(--color-neutral-50)',
-                      fontSize: '14px',
-                      fontStyle: 'italic',
-                      cursor: 'not-allowed',
-                      userSelect: 'none',
-                      width: '100%'
+                      justifyContent: 'center',
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '4px',
+                      border: formulaApplied ? '1px solid var(--color-blue-70)' : '1px solid var(--color-neutral-30)',
+                      backgroundColor: formulaApplied ? 'var(--color-blue-10)' : 'var(--color-neutral-0)',
+                      cursor: 'pointer',
+                      padding: 0
                     }}
+                    title="Configure formula"
                   >
-                    Formula applied
-                  </div>
-                ) : (
-                  <ComboBox
-                    options={SALESFORCE_FIELDS}
-                    value={mappings['generator_v2_val'] || ''}
-                    onChange={(val) => setMappings({ ...mappings, generator_v2_val: val })}
-                    placeholder="Choose a field"
-                    className="w-full"
-                  />
+                    <span style={{ fontSize: '15px', fontWeight: 'italic', fontFamily: 'serif', color: 'var(--color-blue-90)' }}>
+                      f<sub>x</sub>
+                    </span>
+                    {formulaApplied && (
+                      <span
+                        style={{
+                          position: 'absolute',
+                          top: '-3px',
+                          right: '-3px',
+                          width: '8px',
+                          height: '8px',
+                          borderRadius: '50%',
+                          backgroundColor: 'var(--color-blue-70)',
+                          border: '1.5px solid var(--color-neutral-0)'
+                        }}
+                      />
+                    )}
+                  </button>
+                </div>
+                {formulaApplied && (
+                  <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)', marginTop: '2px' }}>
+                    Select the formula icon to the right to change or remove the formula.
+                  </span>
                 )}
               </div>
-              
-              <button
-                type="button"
-                onClick={() => setFormulaOpen(true)}
-                style={{
-                  position: 'relative',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '4px',
-                  border: formulaApplied ? '1px solid var(--color-blue-70)' : '1px solid var(--color-neutral-30)',
-                  backgroundColor: formulaApplied ? 'var(--color-blue-10)' : 'var(--color-neutral-0)',
-                  cursor: 'pointer',
-                  padding: 0
-                }}
-                title="Configure formula"
-              >
-                <span style={{ fontSize: '15px', fontWeight: 'italic', fontFamily: 'serif', color: 'var(--color-blue-90)' }}>
-                  f<sub>x</sub>
-                </span>
-                {formulaApplied && (
-                  <span
-                    style={{
-                      position: 'absolute',
-                      top: '-3px',
-                      right: '-3px',
-                      width: '8px',
-                      height: '8px',
-                      borderRadius: '50%',
-                      backgroundColor: 'var(--color-blue-70)',
-                      border: '1.5px solid var(--color-neutral-0)'
-                    }}
-                  />
-                )}
-              </button>
-            </div>
-            {formulaApplied && (
-              <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)', marginTop: '2px' }}>
-                Select the formula icon to the right to change or remove the formula.
-              </span>
+            </Row>
+            {picklistRow(
+              'generator_v2_freq',
+              labelWithTooltip('generator_v2_freq', 'Payment frequency', 'How often payments are scheduled. Spreads the contract value evenly across installments over the contract duration.'),
+              GENERATOR_FREQUENCY_OPTIONS,
+              'Select a value'
             )}
-          </div>
-        </Row>
-        {picklistRow(
-          'generator_v2_freq',
-          labelWithTooltip('generator_v2_freq', 'Payment frequency', 'How often payments are scheduled. Spreads the contract value evenly across installments over the contract duration.'),
-          GENERATOR_FREQUENCY_OPTIONS,
-          'Select a value'
-        )}
-        {structRow(
-          'generator_v2_first_pay_date',
-          labelWithTooltip('generator_v2_first_pay_date', 'Date of first payment', 'The invoice date for the first installment. Subsequent invoices are generated relative to this date based on frequency.'),
-          'Text',
-          'none',
-          'Enter a value'
+            {structRow(
+              'generator_v2_first_pay_date',
+              labelWithTooltip('generator_v2_first_pay_date', 'Date of first payment', 'The invoice date for the first installment. Subsequent invoices are generated relative to this date based on frequency.'),
+              'Text',
+              'none',
+              'Enter a value'
+            )}
+          </>
         )}
 
         {subHeader('Usage only', 'For contracts that will bill buyers on their usage only.')}
