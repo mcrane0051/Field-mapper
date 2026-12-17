@@ -1457,16 +1457,19 @@ export function HomePageV3() {
           right: 0,
           height: '100vh',
           width: '480px',
+          maxWidth: '100vw',
           zIndex: 101,
           backgroundColor: 'var(--color-neutral-0)',
           boxShadow: '0px 0px 1px 0px rgba(9, 30, 66, 0.31), 0px 20px 32px 0px rgba(9, 30, 66, 0.25)',
           display: 'flex',
           flexDirection: 'column',
-          fontFamily: 'var(--font-family-primary)'
+          fontFamily: 'var(--font-family-primary)',
+          boxSizing: 'border-box',
+          overflow: 'hidden'
         }}
       >
         {/* Content Area */}
-        <div style={{ flex: '1 1 auto', overflowY: 'auto', padding: '32px 32px 124px 32px' }}>
+        <div style={{ flex: '1 1 auto', overflowY: 'auto', overflowX: 'hidden', padding: '32px', minHeight: 0 }}>
           
           {/* Header Row */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
@@ -1702,24 +1705,22 @@ export function HomePageV3() {
           </div>
         </div>
 
-        {/* Fixed Bottom Footer */}
+        {/* Footer — in flex flow so padding + width stay inside the 480px panel */}
         <div
           style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            width: '100%',
-            height: '104px',
+            flexShrink: 0,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '0 32px',
+            gap: '16px',
+            padding: '24px 32px',
+            boxSizing: 'border-box',
+            width: '100%',
             background: 'linear-gradient(to bottom, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 1) 40%)',
-            borderTop: '1px solid var(--color-neutral-20)',
-            zIndex: 10
+            borderTop: '1px solid var(--color-neutral-20)'
           }}
         >
-          <div>
+          <div style={{ flex: '1 1 auto', minWidth: 0 }}>
             {formulaApplied && (
               <Button
                 variant="secondary"
@@ -1734,7 +1735,7 @@ export function HomePageV3() {
               </Button>
             )}
           </div>
-          <div style={{ display: 'flex', gap: '16px' }}>
+          <div style={{ display: 'flex', flexShrink: 0, gap: '16px', alignItems: 'center' }}>
             <Button variant="secondary" size="small" onClick={() => setFormulaOpen(false)}>
               Cancel
             </Button>
