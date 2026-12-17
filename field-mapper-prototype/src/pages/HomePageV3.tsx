@@ -1447,7 +1447,7 @@ export function HomePageV3() {
           </h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--color-neutral-70)' }}>
             <AWSIcon size="small" />
-            <span style={{ fontWeight: 600 }}>Convert amount to total contract value</span>
+            <span style={{ fontWeight: 600 }}>Amount for payment schedule</span>
           </div>
         </div>
 
