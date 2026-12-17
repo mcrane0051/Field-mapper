@@ -1671,7 +1671,7 @@ export function HomePageV3() {
                 className="w-full"
               />
               <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)' }}>
-                Select the Salesforce field that has the amount on your opportunity.
+                Used to calculate the payment amounts in your schedule
               </span>
             </div>
 
