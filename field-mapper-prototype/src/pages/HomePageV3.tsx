@@ -1555,11 +1555,11 @@ export function HomePageV3() {
                 
                 {formulaType === 'mrr' ? (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Multiplying your Salesforce field value (MRR) of <strong>$12,000</strong> by contract term of <strong>12 months</strong>.
+                    Multiplying your Salesforce field value (MRR) of <strong>$12,000</strong> by offer duration of <strong>12 months</strong>.
                   </p>
                 ) : (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Multiplying your Salesforce field value (ACV) of <strong>$12,000</strong> by contract term of <strong>3 years (36 months)</strong>.
+                    Multiplying your Salesforce field value (ACV) of <strong>$12,000</strong> by offer duration of <strong>3 years (36 months)</strong>.
                   </p>
                 )}
 
