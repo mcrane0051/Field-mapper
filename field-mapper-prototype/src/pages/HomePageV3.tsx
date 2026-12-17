@@ -57,6 +57,18 @@ const LISTING_DEFAULT_OPTIONS = asOpt(['Hooli Premium', 'Hooli Basic', 'Hooli St
 const PAYMENT_MODEL_OPTIONS = asOpt(['Paid upfront', 'Payment schedule', 'Usage-based']);
 const CONTRACT_START_OPTIONS = asOpt(['On offer acceptance', 'On subscription', 'Custom date']);
 const CURRENCY_OPTIONS = asOpt(['USD', 'EUR', 'GBP', 'JPY']);
+
+const CONTRACT_VALUE_TYPE_OPTIONS = asOpt([
+  'Total contract value (TCV)',
+  'Annual contract value (ACV)',
+  'Monthly recurring revenue (MRR)'
+]);
+const GENERATOR_FREQUENCY_OPTIONS = asOpt([
+  'Monthly',
+  'Annually',
+  'Quarterly',
+  'Semi-annually'
+]);
 const SF_CONTACT_OBJECT_OPTIONS = asOpt([SF.contactRoles]);
 const SF_LINE_ITEM_OBJECT_OPTIONS = asOpt([SF.quoteLineItems]);
 
@@ -160,10 +172,19 @@ const INITIAL_DIRECT_MAPPINGS: Record<string, string> = {
   usage_fee: 'QuoteLineItems > Fee Amount',
   eula_version: SF.expiration,
   marketplace_fee: SF.startDate,
-  notify_emails: SF.contactEmail
+  notify_emails: SF.contactEmail,
+  generator_val: SF.quoteTotalPrice,
+  generator_freq: SF.quotePaymentTerms,
+  generator_first_pay_date: SF.quoteFirstPaymentDate,
+  generator_v2_val: SF.quoteAmount,
+  generator_v2_freq: SF.quotePaymentTerms,
+  generator_v2_first_pay_date: SF.quoteFirstPaymentDate
 };
 const INITIAL_DIRECT_DEFAULTS: Record<string, string> = {
-  offer_name: '{Opportunity > Account > Account Name} - Private Offer'
+  offer_name: '{Opportunity > Account > Account Name} - Private Offer',
+  generator_val_type: 'Total contract value (TCV)',
+  generator_freq: 'Monthly',
+  generator_v2_freq: 'Monthly'
 };
 
 // Partner offer starts PARTIALLY mapped, with a few values that DIFFER from Direct,
@@ -175,7 +196,10 @@ const INITIAL_PARTNER_MAPPINGS: Record<string, string> = {
   deadline: SF.startDate // differs from Direct (expiration) → "Overwrites"
 };
 const INITIAL_PARTNER_DEFAULTS: Record<string, string> = {
-  offer_name: '{Opportunity > Account > Account Name} Private Offer - CPPO' // CPPO divergence → "Overwrites"
+  offer_name: '{Opportunity > Account > Account Name} Private Offer - CPPO', // CPPO divergence → "Overwrites"
+  generator_val_type: 'Total contract value (TCV)',
+  generator_freq: 'Monthly',
+  generator_v2_freq: 'Monthly'
 };
 
 const ACCOUNT_SETTINGS_TABS = [
@@ -488,8 +512,65 @@ export function HomePageV3() {
   const [listingDefaults, setListingDefaults] = useState<Record<string, string>>({});
 
   const [copyOpen, setCopyOpen] = useState(false);
+  const [formulaOpen, setFormulaOpen] = useState(false);
+  const [formulaApplied, setFormulaApplied] = useState(false);
+  const [formulaType, setFormulaType] = useState('mrr');
+  const [formulaExpanded, setFormulaExpanded] = useState(false);
+  const [formulaAmountField, setFormulaAmountField] = useState(SF.quoteAmount);
+  const [fxHovered, setFxHovered] = useState(false);
+  const showFormulaGeneratorSection = true;
   const [hoveredCommon, setHoveredCommon] = useState<string | null>(null);
+  const [hoveredHelp, setHoveredHelp] = useState<string | null>(null);
   const [saveAlert, setSaveAlert] = useState<string | null>(null);
+
+  const openFormulaDrawer = () => {
+    setFormulaAmountField(mappings['generator_v2_val'] || SF.quoteAmount);
+    setFormulaOpen(true);
+  };
+
+  const labelWithTooltip = (labelKey: string, labelText: string, tooltipText: string) => {
+    return (
+      <span
+        style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'default', position: 'relative' }}
+        onMouseEnter={() => setHoveredHelp(labelKey)}
+        onMouseLeave={() => setHoveredHelp(null)}
+      >
+        <span style={{
+          fontFamily: 'var(--font-family-primary)',
+          fontSize: '12px',
+          fontWeight: 700,
+          lineHeight: '20px',
+          color: 'var(--Neutral-Neutral-70)'
+        }}>
+          {labelText}
+        </span>
+        <HelpIcon size="small" style={{ color: 'var(--color-neutral-50)', cursor: 'pointer' }} />
+        {hoveredHelp === labelKey && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '24px',
+              left: 0,
+              width: '240px',
+              zIndex: 110,
+              padding: '12px',
+              borderRadius: '4px',
+              backgroundColor: 'var(--color-neutral-100)',
+              color: 'var(--color-neutral-0)',
+              boxShadow: 'var(--elevation-400)',
+              fontFamily: 'var(--font-family-primary)',
+              fontSize: '12px',
+              lineHeight: '20px',
+              fontWeight: 'normal',
+              textAlign: 'left'
+            }}
+          >
+            {tooltipText}
+          </div>
+        )}
+      </span>
+    );
+  };
 
   const [skuMapOpen, setSkuMapOpen] = useState(false);
   // Each Salesforce Product Code can map to MULTIPLE AWS SKUs (same dimension may
@@ -583,7 +664,7 @@ export function HomePageV3() {
 
   const structRow = (
     key: string,
-    label: string,
+    label: ReactNode,
     type: string,
     defaultCell: 'input' | 'none' = 'input',
     placeholder = 'Enter a value',
@@ -609,7 +690,7 @@ export function HomePageV3() {
 
   const picklistRow = (
     key: string,
-    label: string,
+    label: ReactNode,
     options: Array<{ value: string; label: string }>,
     placeholder = 'Select a value'
   ) => (
@@ -865,11 +946,173 @@ export function HomePageV3() {
 
         {subHeader(
           'Payment schedule',
-          'Lets buyers pay in installments throughout the course of their contract. Select the Salesforce object that stores it, then map the fields below.'
+          'Lets buyers pay in installments throughout the course of their contract. Select the Salesforce object that stores the schedule line items. Tackle will first check to see if a schedule exists on the opportunity. If none are found, then a schedule will be generated if the payment schedule generator fields are mapped.'
         )}
         {parentObjectRow('payment_schedule_obj', 'Salesforce object for payment schedule', SF_LINE_ITEM_OBJECT_OPTIONS)}
         {structRow('invoice_date', 'Invoice date', 'Text', 'none', 'Enter a value', 'payment_schedule_obj')}
         {structRow('payment_amt', 'Payment amount', 'Text', 'none', 'Enter a value', 'payment_schedule_obj')}
+
+        {subHeader(
+          'Payment schedule generator',
+          'Generates an installment schedule from opportunity values when no schedule exists on the opportunity. Configure how Tackle should calculate the payments and when to send the first invoice.'
+        )}
+        {structRow(
+          'generator_val',
+          labelWithTooltip('generator_val', 'Contract value', 'The Salesforce field storing the commercial value used to calculate individual installments.'),
+          'Number',
+          'none',
+          'Enter a value'
+        )}
+        {picklistRow(
+          'generator_val_type',
+          labelWithTooltip('generator_val_type', 'Contract value type', 'How Tackle should interpret the mapped contract value when building the schedule.'),
+          CONTRACT_VALUE_TYPE_OPTIONS,
+          'Select a value'
+        )}
+        {picklistRow(
+          'generator_freq',
+          labelWithTooltip('generator_freq', 'Payment frequency', 'How often payments are scheduled. Spreads the contract value evenly across installments over the contract duration.'),
+          GENERATOR_FREQUENCY_OPTIONS,
+          'Select a value'
+        )}
+        {structRow(
+          'generator_first_pay_date',
+          labelWithTooltip('generator_first_pay_date', 'Date of first payment', 'The invoice date for the first installment. Subsequent invoices are generated relative to this date based on frequency.'),
+          'Text',
+          'none',
+          'Enter a value'
+        )}
+
+        {showFormulaGeneratorSection && (
+          <>
+            {subHeader(
+              'Payment schedule generator (with formula calculation)',
+              'An alternative concept aligning with the Co-Sell Field Mapper. When a formula is configured, Tackle automates the contract value calculation and disables the main field dropdown.'
+            )}
+            <Row
+              align="flex-start"
+              label={labelWithTooltip('generator_v2_val', 'Amount', 'The commercial value used to calculate individual installments. Map directly, or click fx to automate the calculation from MRR or ARR.')}
+              type="Number"
+              defaultValue={undefined}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '100%', overflow: 'visible' }}>
+                {/* Full-width field matches rows below; fx sits outside the field with 8px to the 40px hit target. */}
+                <div style={{ position: 'relative', width: '100%', overflow: 'visible' }}>
+                  {formulaApplied ? (
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '0 12px',
+                        height: '40px',
+                        borderRadius: '4px',
+                        border: '1px solid var(--color-neutral-40)',
+                        backgroundColor: 'var(--color-neutral-20)',
+                        color: 'var(--color-neutral-50)',
+                        fontSize: '14px',
+                        cursor: 'not-allowed',
+                        userSelect: 'none',
+                        width: '100%',
+                        boxSizing: 'border-box'
+                      }}
+                    >
+                      <span>Formula applied</span>
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        style={{ color: 'var(--color-neutral-50)' }}
+                      >
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                    </div>
+                  ) : (
+                    <ComboBox
+                      options={SALESFORCE_FIELDS}
+                      value={mappings['generator_v2_val'] || ''}
+                      onChange={(val) => setMappings({ ...mappings, generator_v2_val: val })}
+                      placeholder="Choose a field"
+                      className="w-full"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={openFormulaDrawer}
+                    onMouseEnter={() => setFxHovered(true)}
+                    onMouseLeave={() => setFxHovered(false)}
+                    style={{
+                      position: 'absolute',
+                      left: 'calc(100% + 8px)',
+                      top: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '40px',
+                      height: '40px',
+                      borderRadius: '100px',
+                      border: 'none',
+                      backgroundColor: fxHovered ? 'var(--color-neutral-10)' : 'transparent',
+                      cursor: 'pointer',
+                      padding: 0,
+                      transition: 'background-color 0.15s ease'
+                    }}
+                    title="Configure formula"
+                  >
+                    <span style={{ fontSize: '16px', fontWeight: 'bold', fontStyle: 'italic', fontFamily: 'Inconsolata, monospace', color: 'var(--color-neutral-100)' }}>
+                      fx
+                    </span>
+                    {formulaApplied && (
+                      <span
+                        style={{
+                          position: 'absolute',
+                          top: '6px',
+                          right: '6px',
+                          width: '10px',
+                          height: '10px',
+                          borderRadius: '50%',
+                          backgroundColor: 'var(--color-blue-50)',
+                          border: '1.5px solid var(--color-neutral-0)'
+                        }}
+                      />
+                    )}
+                  </button>
+                </div>
+                <span
+                  style={{
+                    display: 'block',
+                    width: '100%',
+                    fontSize: '12px',
+                    color: 'var(--color-neutral-60)',
+                    fontFamily: 'var(--font-family-primary)',
+                    lineHeight: '20px',
+                    marginTop: '4px'
+                  }}
+                >
+                  You can configure a formula to convert amount to MRR or ACV. Select the formula icon to the right of your Salesforce field.
+                </span>
+              </div>
+            </Row>
+            {picklistRow(
+              'generator_v2_freq',
+              labelWithTooltip('generator_v2_freq', 'Payment frequency', 'How often payments are scheduled. Spreads the contract value evenly across installments over the contract duration.'),
+              GENERATOR_FREQUENCY_OPTIONS,
+              'Select a value'
+            )}
+            {structRow(
+              'generator_v2_first_pay_date',
+              labelWithTooltip('generator_v2_first_pay_date', 'Date of first payment', 'The invoice date for the first installment. Subsequent invoices are generated relative to this date based on frequency.'),
+              'Text',
+              'none',
+              'Enter a value'
+            )}
+          </>
+        )}
 
         {subHeader('Usage only', 'For contracts that will bill buyers on their usage only.')}
         {structRow('usage_end_date', 'Usage end date', 'Text', 'none')}
@@ -1193,6 +1436,324 @@ export function HomePageV3() {
           <Button variant="primary" size="small" onClick={applyCopy} disabled={copyDiff.length === 0}>
             Apply{copyDiff.length > 0 ? ` (${copyDiff.length})` : ''}
           </Button>
+        </div>
+      </div>
+    </>
+  );
+
+  // Formula Configuration drawer (repurposed from co-sell design patterns)
+  const formulaDrawer = formulaOpen && (
+    <>
+      <div
+        onClick={() => setFormulaOpen(false)}
+        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,43,65,0.4)', zIndex: 100 }}
+      />
+      <div
+        role="dialog"
+        aria-label="Configure formula"
+        style={{
+          position: 'fixed',
+          top: 0,
+          right: 0,
+          height: '100vh',
+          width: '480px',
+          maxWidth: '100vw',
+          zIndex: 101,
+          backgroundColor: 'var(--color-neutral-0)',
+          boxShadow: '0px 0px 1px 0px rgba(9, 30, 66, 0.31), 0px 20px 32px 0px rgba(9, 30, 66, 0.25)',
+          display: 'flex',
+          flexDirection: 'column',
+          fontFamily: 'var(--font-family-primary)',
+          boxSizing: 'border-box',
+          overflow: 'hidden'
+        }}
+      >
+        {/* Content Area */}
+        <div style={{ flex: '1 1 auto', overflowY: 'auto', overflowX: 'hidden', padding: '32px', minHeight: 0 }}>
+          
+          {/* Header Row */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <h2 style={{ margin: 0, fontFamily: 'var(--font-family-primary)', fontSize: '20px', fontWeight: 600, lineHeight: '30px', color: 'var(--color-neutral-100)' }}>
+              Configure formula
+            </h2>
+            <button
+              onClick={() => setFormulaOpen(false)}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                cursor: 'pointer',
+                color: 'var(--color-neutral-70)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '24px',
+                height: '24px'
+              }}
+              aria-label="Close"
+            >
+              <CloseIcon size="medium" />
+            </button>
+          </div>
+
+          {/* Subtitle */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '16px' }}>
+            <AWSIcon size="small" style={{ width: '20px', height: '20px' }} />
+            <span style={{ fontFamily: 'var(--font-family-primary)', fontSize: '16px', fontWeight: 400, lineHeight: '24px', color: 'var(--color-neutral-100)' }}>
+              Convert amount to MRR or ACV
+            </span>
+          </div>
+
+          {/* Intro Description */}
+          <p style={{ margin: '0 0 16px 0', fontFamily: 'var(--font-family-primary)', fontSize: '12px', fontWeight: 400, lineHeight: '20px', color: 'var(--color-neutral-90)' }}>
+            Select your Salesforce fields to automate calculation for the total contract value amount that will be used to generate your payment schedule.
+          </p>
+
+          {/* Info Banner using Design System Component */}
+          <div style={{ marginBottom: '16px' }}>
+            <Banner
+              className="field-mapper-banner"
+              variant="info"
+              borderPosition="top"
+              title="If you do not configure and save this formula, Tackle will use the full amount from the Salesforce field that you map to Amount as the total contract value."
+            />
+          </div>
+
+          {/* Formula Card (Green Box) */}
+          <div
+            style={{
+              backgroundColor: '#e2ffee80',
+              border: '1px solid var(--color-neutral-10)',
+              borderRadius: '4px',
+              padding: '16px',
+              marginBottom: '24px'
+            }}
+          >
+            <div
+              onClick={() => setFormulaExpanded(!formulaExpanded)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                cursor: 'pointer',
+                marginBottom: '8px'
+              }}
+            >
+              <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-neutral-90)' }}>
+                Formula
+              </span>
+              <span style={{ display: 'flex', alignItems: 'center', color: '#00875a' }}>
+                {formulaExpanded ? <CollapseIcon /> : <ExpandIcon />}
+              </span>
+            </div>
+
+            {/* Formula Expression */}
+            <div
+              style={{
+                fontSize: '15px',
+                fontWeight: 600,
+                color: '#006644',
+                fontFamily: 'var(--font-family-code)',
+                marginBottom: formulaExpanded ? '16px' : 0,
+                wordBreak: 'break-word',
+                lineHeight: '22px'
+              }}
+            >
+              {formulaType === 'mrr' ? (
+                <span>(MappedAmount * MappedOfferDuration)</span>
+              ) : (
+                <span>(MappedAmount * (MappedOfferDuration / 12))</span>
+              )}
+            </div>
+
+            {/* Example Section */}
+            {formulaExpanded && (
+              <div
+                style={{
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #d1eae6',
+                  borderRadius: '4px',
+                  padding: '16px'
+                }}
+              >
+                <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)', marginBottom: '8px' }}>
+                  Example
+                </div>
+                
+                {formulaType === 'mrr' ? (
+                  <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
+                    Multiplying your Salesforce field value (MRR) of <strong>$12,000</strong> by offer duration of <strong>12 months</strong>.
+                  </p>
+                ) : (
+                  <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
+                    Multiplying your Salesforce field value (ACV) of <strong>$12,000</strong> by offer duration of <strong>3 years (36 months)</strong>.
+                  </p>
+                )}
+
+                <div
+                  style={{
+                    fontSize: '16px',
+                    fontWeight: 700,
+                    color: '#006644',
+                    fontFamily: 'var(--font-family-code)',
+                    marginBottom: '14px'
+                  }}
+                >
+                  {formulaType === 'mrr' ? (
+                    <span>(12,000 * 12) = $144,000</span>
+                  ) : (
+                    <span>(12,000 * 3) = $36,000</span>
+                  )}
+                </div>
+
+                <a
+                  href="https://docs.tackle.io"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    border: '1.5px solid #4f338d',
+                    borderRadius: '4px',
+                    padding: '4px 10px',
+                    color: '#4f338d',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    backgroundColor: '#ffffff',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <span>Learn more</span>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ display: 'block' }}
+                  >
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    <polyline points="15 3 21 3 21 9" />
+                    <line x1="10" y1="14" x2="21" y2="3" />
+                  </svg>
+                </a>
+              </div>
+            )}
+          </div>
+
+          {/* Form Fields */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            
+            {/* Amount calculation field */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div style={{ display: 'flex', gap: '4px', alignItems: 'center', fontSize: '12px', fontWeight: 600, color: 'var(--color-neutral-70)', padding: '0 4px' }}>
+                <span>Amount for TCV calculation</span>
+                <span style={{ color: 'var(--color-red-70)' }}>*</span>
+              </div>
+              <ComboBox
+                options={[
+                  ...SALESFORCE_FIELDS,
+                  { value: 'Opportunity > New MRR', label: 'Opportunity > New MRR' },
+                  { value: 'Opportunity > New ARR', label: 'Opportunity > New ARR' }
+                ]}
+                value={formulaAmountField}
+                onChange={(val) => setFormulaAmountField(val)}
+                placeholder="Choose a field"
+                className="w-full"
+              />
+              <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)', padding: '0 4px' }}>
+                The Salesforce field storing the amount value used to calculate individual installments.
+              </span>
+            </div>
+
+            {/* What does the amount represent? */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div style={{ display: 'flex', gap: '4px', alignItems: 'center', fontSize: '12px', fontWeight: 600, color: 'var(--color-neutral-70)', padding: '0 4px' }}>
+                <span>What does the amount represent?</span>
+                <span style={{ color: 'var(--color-red-70)' }}>*</span>
+              </div>
+              <ComboBox
+                options={[
+                  { value: 'Monthly Recurring Revenue (MRR)', label: 'Monthly Recurring Revenue (MRR)' },
+                  { value: 'Annual Contract Value (ACV)', label: 'Annual Contract Value (ACV)' }
+                ]}
+                value={
+                  formulaType === 'arr'
+                    ? 'Annual Contract Value (ACV)'
+                    : 'Monthly Recurring Revenue (MRR)'
+                }
+                onChange={(val) => {
+                  if (val === 'Annual Contract Value (ACV)') {
+                    setFormulaType('arr');
+                  } else {
+                    setFormulaType('mrr');
+                  }
+                }}
+                placeholder="Select representation"
+                className="w-full"
+              />
+              <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)', padding: '0 4px' }}>
+                Used to calculate the payment amounts in your schedule.
+              </span>
+            </div>
+
+          </div>
+        </div>
+
+        {/* Footer — in flex flow so padding + width stay inside the 480px panel */}
+        <div
+          style={{
+            flexShrink: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '16px',
+            padding: '24px 32px',
+            boxSizing: 'border-box',
+            width: '100%',
+            background: 'linear-gradient(to bottom, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 1) 40%)',
+            borderTop: '1px solid var(--color-neutral-20)'
+          }}
+        >
+          <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+            {formulaApplied && (
+              <Button
+                variant="secondary"
+                size="small"
+                onClick={() => {
+                  setFormulaApplied(false);
+                  setFormulaOpen(false);
+                }}
+                style={{ color: 'var(--color-red-70)', borderColor: 'var(--color-red-40)' }}
+              >
+                Remove formula
+              </Button>
+            )}
+          </div>
+          <div style={{ display: 'flex', flexShrink: 0, gap: '16px', alignItems: 'center' }}>
+            <Button variant="secondary" size="small" onClick={() => setFormulaOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              size="small"
+              onClick={() => {
+                setMappings((prev) => ({ ...prev, generator_v2_val: formulaAmountField }));
+                setFormulaApplied(true);
+                setFormulaOpen(false);
+                setSaveAlert('Formula calculation successfully saved!');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(() => setSaveAlert(null), 5000);
+              }}
+            >
+              Save
+            </Button>
+          </div>
         </div>
       </div>
     </>
@@ -1913,6 +2474,7 @@ export function HomePageV3() {
       </div>
 
       {copyDrawer}
+      {formulaDrawer}
       {skuMapModal}
       {feePricingModal}
     </div>
