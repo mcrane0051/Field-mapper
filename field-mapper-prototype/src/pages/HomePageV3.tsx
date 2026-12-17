@@ -1624,7 +1624,7 @@ export function HomePageV3() {
             {/* Amount calculation field */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <div style={{ display: 'flex', gap: '4px', alignItems: 'center', fontSize: '12px', fontWeight: 600, color: 'var(--color-neutral-70)', padding: '0 4px' }}>
-                <span>Amount</span>
+                <span>Amount for TCV calculation</span>
                 <span style={{ color: 'var(--color-red-70)' }}>*</span>
               </div>
               <ComboBox
