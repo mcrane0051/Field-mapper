@@ -989,61 +989,61 @@ export function HomePageV3() {
               type="Number"
               defaultValue={undefined}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '100%' }}>
-                {/* Field matches full Salesforce column width below; 8px gap is to the 40px fx hit target (hover circle). */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
-                  <div style={{ flex: '1 1 0', minWidth: 0 }}>
-                    {formulaApplied ? (
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          padding: '0 12px',
-                          height: '40px',
-                          borderRadius: '4px',
-                          border: '1px solid var(--color-neutral-40)',
-                          backgroundColor: 'var(--color-neutral-20)',
-                          color: 'var(--color-neutral-50)',
-                          fontSize: '14px',
-                          cursor: 'not-allowed',
-                          userSelect: 'none',
-                          width: '100%'
-                        }}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '100%', overflow: 'visible' }}>
+                {/* Full-width field matches rows below; fx sits outside the field with 8px to the 40px hit target. */}
+                <div style={{ position: 'relative', width: '100%', overflow: 'visible' }}>
+                  {formulaApplied ? (
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '0 12px',
+                        height: '40px',
+                        borderRadius: '4px',
+                        border: '1px solid var(--color-neutral-40)',
+                        backgroundColor: 'var(--color-neutral-20)',
+                        color: 'var(--color-neutral-50)',
+                        fontSize: '14px',
+                        cursor: 'not-allowed',
+                        userSelect: 'none',
+                        width: '100%',
+                        boxSizing: 'border-box'
+                      }}
+                    >
+                      <span>Formula applied</span>
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        style={{ color: 'var(--color-neutral-50)' }}
                       >
-                        <span>Formula applied</span>
-                        <svg
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          style={{ color: 'var(--color-neutral-50)' }}
-                        >
-                          <polyline points="6 9 12 15 18 9" />
-                        </svg>
-                      </div>
-                    ) : (
-                      <ComboBox
-                        options={SALESFORCE_FIELDS}
-                        value={mappings['generator_v2_val'] || ''}
-                        onChange={(val) => setMappings({ ...mappings, generator_v2_val: val })}
-                        placeholder="Choose a field"
-                        className="w-full"
-                      />
-                    )}
-                  </div>
-                  
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                    </div>
+                  ) : (
+                    <ComboBox
+                      options={SALESFORCE_FIELDS}
+                      value={mappings['generator_v2_val'] || ''}
+                      onChange={(val) => setMappings({ ...mappings, generator_v2_val: val })}
+                      placeholder="Choose a field"
+                      className="w-full"
+                    />
+                  )}
                   <button
                     type="button"
                     onClick={() => setFormulaOpen(true)}
                     onMouseEnter={() => setFxHovered(true)}
                     onMouseLeave={() => setFxHovered(false)}
                     style={{
-                      position: 'relative',
+                      position: 'absolute',
+                      left: 'calc(100% + 8px)',
+                      top: 0,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1054,7 +1054,6 @@ export function HomePageV3() {
                       backgroundColor: fxHovered ? 'var(--color-neutral-10)' : 'transparent',
                       cursor: 'pointer',
                       padding: 0,
-                      flexShrink: 0,
                       transition: 'background-color 0.15s ease'
                     }}
                     title="Configure formula"
@@ -1081,7 +1080,7 @@ export function HomePageV3() {
                 <span
                   style={{
                     display: 'block',
-                    maxWidth: 'calc(100% - 48px)',
+                    width: '100%',
                     fontSize: '12px',
                     color: 'var(--color-neutral-60)',
                     fontFamily: 'var(--font-family-primary)',
