@@ -1560,9 +1560,9 @@ export function HomePageV3() {
               }}
             >
               {formulaType === 'mrr' ? (
-                <span>(MappedSalesforceField * MappedOfferDuration)</span>
+                <span>(MappedAmount * MappedOfferDuration)</span>
               ) : (
-                <span>(MappedSalesforceField * (MappedOfferDuration / 12))</span>
+                <span>(MappedAmount * (MappedOfferDuration / 12))</span>
               )}
             </div>
 
