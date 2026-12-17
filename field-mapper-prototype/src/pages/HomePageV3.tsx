@@ -1472,7 +1472,7 @@ export function HomePageV3() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '16px' }}>
             <AWSIcon size="small" style={{ width: '20px', height: '20px' }} />
             <span style={{ fontFamily: 'var(--font-family-primary)', fontSize: '16px', fontWeight: 400, lineHeight: '24px', color: 'var(--color-neutral-100)' }}>
-              Convert amount to total contract value
+              Convert amount to MRR or ACV
             </span>
           </div>
 
