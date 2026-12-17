@@ -566,51 +566,6 @@ export function HomePageV3() {
     );
   };
 
-  const labelWithRequiredAndTooltip = (labelKey: string, labelText: string, tooltipText: string) => {
-    return (
-      <span
-        style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'default', position: 'relative' }}
-        onMouseEnter={() => setHoveredHelp(labelKey)}
-        onMouseLeave={() => setHoveredHelp(null)}
-      >
-        <span style={{
-          fontFamily: 'var(--font-family-primary)',
-          fontSize: '12px',
-          fontWeight: 700,
-          lineHeight: '20px',
-          color: 'var(--Neutral-Neutral-70)'
-        }}>
-          {labelText}
-        </span>
-        <span style={{ color: 'var(--color-red-70)', fontWeight: 700, fontSize: '12px' }}>*</span>
-        <HelpIcon size="small" style={{ color: 'var(--color-neutral-50)', cursor: 'pointer' }} />
-        {hoveredHelp === labelKey && (
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '24px',
-              left: 0,
-              width: '240px',
-              zIndex: 110,
-              padding: '12px',
-              borderRadius: '4px',
-              backgroundColor: 'var(--color-neutral-100)',
-              color: 'var(--color-neutral-0)',
-              boxShadow: 'var(--elevation-400)',
-              fontFamily: 'var(--font-family-primary)',
-              fontSize: '12px',
-              lineHeight: '20px',
-              fontWeight: 'normal',
-              textAlign: 'left'
-            }}
-          >
-            {tooltipText}
-          </div>
-        )}
-      </span>
-    );
-  };
-
   const [skuMapOpen, setSkuMapOpen] = useState(false);
   // Each Salesforce Product Code can map to MULTIPLE AWS SKUs (same dimension may
   // exist on several listings), so targets are stored as an array per code.
@@ -1029,7 +984,7 @@ export function HomePageV3() {
               'An alternative concept aligning with the Co-Sell Field Mapper. When a formula is configured, Tackle automates the contract value calculation and disables the main field dropdown.'
             )}
             <Row
-              label={labelWithRequiredAndTooltip('generator_v2_val', 'Amount', 'The commercial value used to calculate individual installments. Map directly, or click fx to automate the calculation from MRR or ARR.')}
+              label={labelWithTooltip('generator_v2_val', 'Amount', 'The commercial value used to calculate individual installments. Map directly, or click fx to automate the calculation from MRR or ARR.')}
               type="Number"
               defaultValue={undefined}
             >
