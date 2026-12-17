@@ -49,3 +49,18 @@ div:has(> [class*="_dropdown_"]),
 [class*="_dropdown_"] {
   z-index: 99999 !important;
 }
+
+/* Fix right padding on banners so that text doesn't overflow or clip on the right edge */
+.tackle-banner {
+  padding-right: 20px !important;
+}
+
+.tackle-banner__content {
+  padding-right: 16px !important;
+  box-sizing: border-box !important;
+}
+
+.tackle-banner__title {
+  padding-right: 16px !important;
+  box-sizing: border-box !important;
+}
