@@ -984,13 +984,15 @@ export function HomePageV3() {
               'An alternative concept aligning with the Co-Sell Field Mapper. When a formula is configured, Tackle automates the contract value calculation and disables the main field dropdown.'
             )}
             <Row
+              align="flex-start"
               label={labelWithTooltip('generator_v2_val', 'Amount', 'The commercial value used to calculate individual installments. Map directly, or click fx to automate the calculation from MRR or ARR.')}
               type="Number"
               defaultValue={undefined}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '100%' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', width: '100%' }}>
-                  <div style={{ flex: '1 1 auto', position: 'relative' }}>
+                {/* Field matches full Salesforce column width below; 8px gap is to the 40px fx hit target (hover circle). */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
+                  <div style={{ flex: '1 1 0', minWidth: 0 }}>
                     {formulaApplied ? (
                       <div
                         style={{
@@ -1076,7 +1078,17 @@ export function HomePageV3() {
                     )}
                   </button>
                 </div>
-                <span style={{ fontSize: '12px', color: 'var(--color-neutral-60)', fontFamily: 'var(--font-family-primary)', lineHeight: '20px', marginTop: '4px' }}>
+                <span
+                  style={{
+                    display: 'block',
+                    maxWidth: 'calc(100% - 48px)',
+                    fontSize: '12px',
+                    color: 'var(--color-neutral-60)',
+                    fontFamily: 'var(--font-family-primary)',
+                    lineHeight: '20px',
+                    marginTop: '4px'
+                  }}
+                >
                   You can configure a formula to convert amount to MRR or ACV. Select the formula icon to the right of your Salesforce field.
                 </span>
               </div>
