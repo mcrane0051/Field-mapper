@@ -1533,17 +1533,10 @@ export function HomePageV3() {
                 lineHeight: '22px'
               }}
             >
-              {formulaType === 'custom_payment' && (
-                <span>(MappedSalesforceField / MappedOfferDuration)</span>
-              )}
-              {formulaType === 'mrr' && (
+              {formulaType === 'mrr' ? (
                 <span>(MappedSalesforceField * MappedOfferDuration)</span>
-              )}
-              {formulaType === 'arr' && (
+              ) : (
                 <span>(MappedSalesforceField * (MappedOfferDuration / 12))</span>
-              )}
-              {formulaType === 'tcv' && (
-                <span>MappedSalesforceField</span>
               )}
             </div>
 
@@ -1561,24 +1554,13 @@ export function HomePageV3() {
                   Example
                 </div>
                 
-                {formulaType === 'custom_payment' && (
-                  <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Dividing your Salesforce field value of <strong>$12,000</strong> by contract term of <strong>12 months</strong>.
-                  </p>
-                )}
-                {formulaType === 'mrr' && (
+                {formulaType === 'mrr' ? (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
                     Multiplying your Salesforce field value of <strong>$12,000</strong> by contract term of <strong>12 months</strong>.
                   </p>
-                )}
-                {formulaType === 'arr' && (
+                ) : (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
                     Multiplying your Salesforce field value of <strong>$12,000</strong> by contract term of <strong>3 years (36 months)</strong>.
-                  </p>
-                )}
-                {formulaType === 'tcv' && (
-                  <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Mapping your Salesforce field value of <strong>$12,000</strong> directly.
                   </p>
                 )}
 
@@ -1591,10 +1573,11 @@ export function HomePageV3() {
                     marginBottom: '14px'
                   }}
                 >
-                  {formulaType === 'custom_payment' && <span>(12,000 / 12) = $1,000</span>}
-                  {formulaType === 'mrr' && <span>(12,000 * 12) = $144,000</span>}
-                  {formulaType === 'arr' && <span>(12,000 * 3) = $36,000</span>}
-                  {formulaType === 'tcv' && <span>(12,000) = $12,000</span>}
+                  {formulaType === 'mrr' ? (
+                    <span>(12,000 * 12) = $144,000</span>
+                  ) : (
+                    <span>(12,000 * 3) = $36,000</span>
+                  )}
                 </div>
 
                 <a
@@ -1640,10 +1623,12 @@ export function HomePageV3() {
           {/* Form Fields */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             
-            {/* Amount for TCV calculation */}
+            {/* Amount calculation field */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
-                Amount for TCV calculation *
+                {formulaType === 'mrr' 
+                  ? 'Amount for monthly recurring revenue calculation *' 
+                  : 'Amount for annual recurring revenue calculation *'}
               </label>
               <ComboBox
                 options={[
@@ -1657,7 +1642,7 @@ export function HomePageV3() {
                 className="w-full"
               />
               <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)' }}>
-                Select the Salesforce field that has the amount on your opportunity.
+                Select the Salesforce field that you use to track total contract value (TCV).
               </span>
             </div>
 
@@ -1688,28 +1673,18 @@ export function HomePageV3() {
               <ComboBox
                 options={[
                   { value: 'Monthly Recurring Revenue (MRR)', label: 'Monthly Recurring Revenue (MRR)' },
-                  { value: 'Annual Recurring Revenue (ARR)', label: 'Annual Recurring Revenue (ARR)' },
-                  { value: 'Total Contract Value (TCV)', label: 'Total Contract Value (TCV)' },
-                  { value: 'Installment Rate (TCV / Duration)', label: 'Installment Rate (TCV / Duration)' }
+                  { value: 'Annual Recurring Revenue (ARR)', label: 'Annual Recurring Revenue (ARR)' }
                 ]}
                 value={
-                  formulaType === 'tcv'
-                    ? 'Total Contract Value (TCV)'
-                    : formulaType === 'mrr'
-                    ? 'Monthly Recurring Revenue (MRR)'
-                    : formulaType === 'arr'
+                  formulaType === 'arr'
                     ? 'Annual Recurring Revenue (ARR)'
-                    : 'Installment Rate (TCV / Duration)'
+                    : 'Monthly Recurring Revenue (MRR)'
                 }
                 onChange={(val) => {
-                  if (val === 'Total Contract Value (TCV)') {
-                    setFormulaType('tcv');
-                  } else if (val === 'Monthly Recurring Revenue (MRR)') {
-                    setFormulaType('mrr');
-                  } else if (val === 'Annual Recurring Revenue (ARR)') {
+                  if (val === 'Annual Recurring Revenue (ARR)') {
                     setFormulaType('arr');
-                  } else if (val === 'Installment Rate (TCV / Duration)') {
-                    setFormulaType('custom_payment');
+                  } else {
+                    setFormulaType('mrr');
                   }
                 }}
                 placeholder="Select field interpretation"
