@@ -1484,6 +1484,7 @@ export function HomePageV3() {
           {/* Info Banner using Design System Component */}
           <div style={{ marginBottom: '16px' }}>
             <Banner
+              className="field-mapper-banner"
               variant="info"
               borderPosition="top"
               title="If you do not configure and save this formula, Tackle will use the full amount from the Salesforce field that you map to Amount as the total contract value."
