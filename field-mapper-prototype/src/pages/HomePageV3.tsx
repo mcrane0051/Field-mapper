@@ -1488,7 +1488,7 @@ export function HomePageV3() {
               i
             </div>
             <div style={{ fontWeight: 600, fontSize: '13px', lineHeight: '18px', color: 'var(--color-neutral-90)' }}>
-              If you do not configure and save this formula, Tackle will use the full amount from the Salesforce field that you map to Amount as the TCV.
+              If you do not configure and save this formula, Tackle will use the full amount from the Salesforce field that you map to Amount as the total contract value.
             </div>
           </div>
 
