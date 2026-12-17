@@ -1641,7 +1641,7 @@ export function HomePageV3() {
                 className="w-full"
               />
               <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)' }}>
-                Select the Salesforce field that you use to track contract value.
+                The Salesforce field storing the commercial value used to calculate individual installments.
               </span>
             </div>
 
