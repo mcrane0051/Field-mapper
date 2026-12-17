@@ -176,6 +176,7 @@ const INITIAL_DIRECT_MAPPINGS: Record<string, string> = {
   generator_val: SF.quoteTotalPrice,
   generator_freq: SF.quotePaymentTerms,
   generator_first_pay_date: SF.quoteFirstPaymentDate,
+  generator_v2_val: SF.quoteAmount,
   generator_v2_freq: SF.quotePaymentTerms,
   generator_v2_first_pay_date: SF.quoteFirstPaymentDate
 };
@@ -512,15 +513,20 @@ export function HomePageV3() {
 
   const [copyOpen, setCopyOpen] = useState(false);
   const [formulaOpen, setFormulaOpen] = useState(false);
-  const [formulaApplied, setFormulaApplied] = useState(true);
+  const [formulaApplied, setFormulaApplied] = useState(false);
   const [formulaType, setFormulaType] = useState('mrr');
   const [formulaExpanded, setFormulaExpanded] = useState(false);
-  const [formulaAmountField, setFormulaAmountField] = useState('Opportunity > Quote > Amount');
+  const [formulaAmountField, setFormulaAmountField] = useState(SF.quoteAmount);
   const [fxHovered, setFxHovered] = useState(false);
   const showFormulaGeneratorSection = true;
   const [hoveredCommon, setHoveredCommon] = useState<string | null>(null);
   const [hoveredHelp, setHoveredHelp] = useState<string | null>(null);
   const [saveAlert, setSaveAlert] = useState<string | null>(null);
+
+  const openFormulaDrawer = () => {
+    setFormulaAmountField(mappings['generator_v2_val'] || SF.quoteAmount);
+    setFormulaOpen(true);
+  };
 
   const labelWithTooltip = (labelKey: string, labelText: string, tooltipText: string) => {
     return (
@@ -1037,7 +1043,7 @@ export function HomePageV3() {
                   )}
                   <button
                     type="button"
-                    onClick={() => setFormulaOpen(true)}
+                    onClick={openFormulaDrawer}
                     onMouseEnter={() => setFxHovered(true)}
                     onMouseLeave={() => setFxHovered(false)}
                     style={{
@@ -1736,6 +1742,7 @@ export function HomePageV3() {
               variant="primary"
               size="small"
               onClick={() => {
+                setMappings((prev) => ({ ...prev, generator_v2_val: formulaAmountField }));
                 setFormulaApplied(true);
                 setFormulaOpen(false);
                 setSaveAlert('Formula calculation successfully saved!');

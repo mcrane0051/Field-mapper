@@ -126,6 +126,7 @@ export const SF = {
   endDate: 'Opportunity > End Date',
   quoteLineItems: 'Opportunity > Quote > QuoteLineItems',
   quoteTotalPrice: 'Opportunity > Quote > Total Price',
+  quoteAmount: 'Opportunity > Quote > Amount',
   quotePaymentTerms: 'Opportunity > Quote > Payment Terms',
   quoteFirstPaymentDate: 'Opportunity > Quote > First Payment Date',
   salesRep: 'SF_Sales_Rep__c (Text)',
