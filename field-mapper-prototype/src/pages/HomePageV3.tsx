@@ -1431,72 +1431,70 @@ export function HomePageV3() {
           top: 0,
           right: 0,
           height: '100vh',
-          width: 'min(480px, 96vw)',
+          width: '480px',
           zIndex: 101,
           backgroundColor: 'var(--color-neutral-0)',
-          boxShadow: 'var(--elevation-500R)',
+          boxShadow: '0px 0px 1px 0px rgba(9, 30, 66, 0.31), 0px 20px 32px 0px rgba(9, 30, 66, 0.25)',
           display: 'flex',
           flexDirection: 'column',
           fontFamily: 'var(--font-family-primary)'
         }}
       >
-        {/* Header */}
-        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--color-neutral-20)' }}>
-          <h2 style={{ margin: '0 0 4px 0', fontSize: '18px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
-            Configure formula
-          </h2>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--color-neutral-70)' }}>
-            <AWSIcon size="small" />
-            <span style={{ fontWeight: 600 }}>Convert amount to MRR or ACV</span>
-          </div>
-        </div>
-
-        {/* Content */}
-        <div style={{ flex: '1 1 auto', overflow: 'auto', padding: '24px' }}>
+        {/* Content Area */}
+        <div style={{ flex: '1 1 auto', overflowY: 'auto', padding: '32px 32px 124px 32px' }}>
           
-          {/* Info Card styled exactly like Figma */}
-          <div
-            style={{
-              backgroundColor: 'var(--color-neutral-0)',
-              border: '1px solid var(--color-neutral-20)',
-              borderTop: '4px solid var(--color-blue-50)',
-              borderRadius: '4px',
-              padding: '16px 20px',
-              marginBottom: '20px',
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: '12px'
-            }}
-          >
-            <div
+          {/* Header Row */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <h2 style={{ margin: 0, fontFamily: 'var(--font-family-primary)', fontSize: '20px', fontWeight: 600, lineHeight: '30px', color: 'var(--color-neutral-100)' }}>
+              Configure formula
+            </h2>
+            <button
+              onClick={() => setFormulaOpen(false)}
               style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                cursor: 'pointer',
+                color: 'var(--color-neutral-70)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                width: '18px',
-                height: '18px',
-                borderRadius: '50%',
-                backgroundColor: 'var(--color-blue-50)',
-                color: '#ffffff',
-                fontSize: '11px',
-                fontWeight: 'bold',
-                fontFamily: 'sans-serif',
-                flexShrink: 0,
-                marginTop: '1px'
+                width: '24px',
+                height: '24px'
               }}
+              aria-label="Close"
             >
-              i
-            </div>
-            <div style={{ fontWeight: 600, fontSize: '13px', lineHeight: '18px', color: 'var(--color-neutral-90)' }}>
-              If you do not configure and save this formula, Tackle will use the full amount from the Salesforce field that you map to Amount as the total contract value.
-            </div>
+              <CloseIcon size="medium" />
+            </button>
+          </div>
+
+          {/* Subtitle */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '16px' }}>
+            <AWSIcon size="small" style={{ width: '20px', height: '20px' }} />
+            <span style={{ fontFamily: 'var(--font-family-primary)', fontSize: '16px', fontWeight: 400, lineHeight: '24px', color: 'var(--color-neutral-100)' }}>
+              Convert amount to total contract value
+            </span>
+          </div>
+
+          {/* Intro Description */}
+          <p style={{ margin: '0 0 16px 0', fontFamily: 'var(--font-family-primary)', fontSize: '12px', fontWeight: 400, lineHeight: '20px', color: 'var(--color-neutral-90)' }}>
+            Select your Salesforce fields to automate calculation for the total contract value amount that will be used to generate your payment schedule.
+          </p>
+
+          {/* Info Banner using Design System Component */}
+          <div style={{ marginBottom: '16px' }}>
+            <Banner
+              variant="info"
+              borderPosition="top"
+              title="If you do not configure and save this formula, Tackle will use the full amount from the Salesforce field that you map to Amount as the total contract value."
+            />
           </div>
 
           {/* Formula Card (Green Box) */}
           <div
             style={{
-              backgroundColor: '#eafaf7',
-              border: '1px solid #c2f0e8',
+              backgroundColor: '#e2ffee80',
+              border: '1px solid var(--color-neutral-10)',
               borderRadius: '4px',
               padding: '16px',
               marginBottom: '24px'
@@ -1624,11 +1622,14 @@ export function HomePageV3() {
             
             {/* Amount calculation field */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
-                {formulaType === 'mrr' 
-                  ? 'Amount for monthly recurring revenue calculation *' 
-                  : 'Amount for annual contract value calculation *'}
-              </label>
+              <div style={{ display: 'flex', gap: '4px', alignItems: 'center', fontSize: '12px', fontWeight: 600, color: 'var(--color-neutral-70)', padding: '0 4px' }}>
+                <span>
+                  {formulaType === 'mrr' 
+                    ? 'Amount for monthly recurring revenue calculation' 
+                    : 'Amount for annual contract value calculation'}
+                </span>
+                <span style={{ color: 'var(--color-red-70)' }}>*</span>
+              </div>
               <ComboBox
                 options={[
                   ...SALESFORCE_FIELDS,
@@ -1640,16 +1641,17 @@ export function HomePageV3() {
                 placeholder="Choose a field"
                 className="w-full"
               />
-              <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)' }}>
+              <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)', padding: '0 4px' }}>
                 The Salesforce field storing the amount value used to calculate individual installments.
               </span>
             </div>
 
             {/* What does the amount represent? */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
-                What does the amount represent? *
-              </label>
+              <div style={{ display: 'flex', gap: '4px', alignItems: 'center', fontSize: '12px', fontWeight: 600, color: 'var(--color-neutral-70)', padding: '0 4px' }}>
+                <span>What does the amount represent?</span>
+                <span style={{ color: 'var(--color-red-70)' }}>*</span>
+              </div>
               <ComboBox
                 options={[
                   { value: 'Monthly Recurring Revenue (MRR)', label: 'Monthly Recurring Revenue (MRR)' },
@@ -1667,25 +1669,32 @@ export function HomePageV3() {
                     setFormulaType('mrr');
                   }
                 }}
-                placeholder="Select field interpretation"
+                placeholder="Select representation"
                 className="w-full"
               />
-              <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)' }}>
-                Used to calculate the payment amounts in your schedule
+              <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)', padding: '0 4px' }}>
+                Used to calculate the payment amounts in your schedule.
               </span>
             </div>
 
           </div>
         </div>
 
-        {/* Footer */}
+        {/* Fixed Bottom Footer */}
         <div
           style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            width: '100%',
+            height: '104px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '16px 24px',
-            borderTop: '1px solid var(--color-neutral-20)'
+            padding: '0 32px',
+            background: 'linear-gradient(to bottom, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 1) 40%)',
+            borderTop: '1px solid var(--color-neutral-20)',
+            zIndex: 10
           }}
         >
           <div>
@@ -1703,7 +1712,7 @@ export function HomePageV3() {
               </Button>
             )}
           </div>
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '16px' }}>
             <Button variant="secondary" size="small" onClick={() => setFormulaOpen(false)}>
               Cancel
             </Button>
