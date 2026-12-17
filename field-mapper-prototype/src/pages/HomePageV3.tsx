@@ -516,6 +516,7 @@ export function HomePageV3() {
   const [formulaType, setFormulaType] = useState('mrr');
   const [formulaExpanded, setFormulaExpanded] = useState(false);
   const [formulaAmountField, setFormulaAmountField] = useState('Opportunity > Quote > Amount');
+  const [fxHovered, setFxHovered] = useState(false);
   const showFormulaGeneratorSection = true;
   const [hoveredCommon, setHoveredCommon] = useState<string | null>(null);
   const [hoveredHelp, setHoveredHelp] = useState<string | null>(null);
@@ -537,6 +538,51 @@ export function HomePageV3() {
         }}>
           {labelText}
         </span>
+        <HelpIcon size="small" style={{ color: 'var(--color-neutral-50)', cursor: 'pointer' }} />
+        {hoveredHelp === labelKey && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '24px',
+              left: 0,
+              width: '240px',
+              zIndex: 110,
+              padding: '12px',
+              borderRadius: '4px',
+              backgroundColor: 'var(--color-neutral-100)',
+              color: 'var(--color-neutral-0)',
+              boxShadow: 'var(--elevation-400)',
+              fontFamily: 'var(--font-family-primary)',
+              fontSize: '12px',
+              lineHeight: '20px',
+              fontWeight: 'normal',
+              textAlign: 'left'
+            }}
+          >
+            {tooltipText}
+          </div>
+        )}
+      </span>
+    );
+  };
+
+  const labelWithRequiredAndTooltip = (labelKey: string, labelText: string, tooltipText: string) => {
+    return (
+      <span
+        style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'default', position: 'relative' }}
+        onMouseEnter={() => setHoveredHelp(labelKey)}
+        onMouseLeave={() => setHoveredHelp(null)}
+      >
+        <span style={{
+          fontFamily: 'var(--font-family-primary)',
+          fontSize: '12px',
+          fontWeight: 700,
+          lineHeight: '20px',
+          color: 'var(--Neutral-Neutral-70)'
+        }}>
+          {labelText}
+        </span>
+        <span style={{ color: 'var(--color-red-70)', fontWeight: 700, fontSize: '12px' }}>*</span>
         <HelpIcon size="small" style={{ color: 'var(--color-neutral-50)', cursor: 'pointer' }} />
         {hoveredHelp === labelKey && (
           <div
@@ -983,40 +1029,45 @@ export function HomePageV3() {
               'An alternative concept aligning with the Co-Sell Field Mapper. When a formula is configured, Tackle automates the contract value calculation and disables the main field dropdown.'
             )}
             <Row
-              label={labelWithTooltip('generator_v2_val', 'Contract value', 'The commercial value used to calculate individual installments. Map directly, or click fx to automate the calculation from MRR or ARR.')}
+              label={labelWithRequiredAndTooltip('generator_v2_val', 'Amount', 'The commercial value used to calculate individual installments. Map directly, or click fx to automate the calculation from MRR or ARR.')}
               type="Number"
-              defaultValue={
-                <div style={{ opacity: formulaApplied ? 0.5 : 1, pointerEvents: formulaApplied ? 'none' : 'auto' }}>
-                  <DefaultValueInput
-                    value={formulaApplied ? '' : (defaults['generator_v2_val'] || '')}
-                    onChange={(next) => setDefaults({ ...defaults, generator_v2_val: next })}
-                    placeholder="Enter a value"
-                  />
-                </div>
-              }
+              defaultValue={undefined}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '100%' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', width: '100%' }}>
                   <div style={{ flex: '1 1 auto', position: 'relative' }}>
                     {formulaApplied ? (
                       <div
                         style={{
                           display: 'flex',
                           alignItems: 'center',
+                          justifyContent: 'space-between',
                           padding: '0 12px',
                           height: '40px',
-                          borderRadius: 'var(--border-radius-base)',
-                          border: '1px solid var(--color-neutral-30)',
-                          backgroundColor: 'var(--color-neutral-10)',
+                          borderRadius: '4px',
+                          border: '1px solid var(--color-neutral-40)',
+                          backgroundColor: 'var(--color-neutral-20)',
                           color: 'var(--color-neutral-50)',
                           fontSize: '14px',
-                          fontStyle: 'italic',
                           cursor: 'not-allowed',
                           userSelect: 'none',
                           width: '100%'
                         }}
                       >
-                        Formula applied
+                        <span>Formula applied</span>
+                        <svg
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          style={{ color: 'var(--color-neutral-50)' }}
+                        >
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
                       </div>
                     ) : (
                       <ComboBox
@@ -1032,45 +1083,47 @@ export function HomePageV3() {
                   <button
                     type="button"
                     onClick={() => setFormulaOpen(true)}
+                    onMouseEnter={() => setFxHovered(true)}
+                    onMouseLeave={() => setFxHovered(false)}
                     style={{
                       position: 'relative',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '4px',
-                      border: formulaApplied ? '1px solid var(--color-blue-70)' : '1px solid var(--color-neutral-30)',
-                      backgroundColor: formulaApplied ? 'var(--color-blue-10)' : 'var(--color-neutral-0)',
+                      width: '40px',
+                      height: '40px',
+                      borderRadius: '100px',
+                      border: 'none',
+                      backgroundColor: fxHovered ? 'var(--color-neutral-10)' : 'transparent',
                       cursor: 'pointer',
-                      padding: 0
+                      padding: 0,
+                      flexShrink: 0,
+                      transition: 'background-color 0.15s ease'
                     }}
                     title="Configure formula"
                   >
-                    <span style={{ fontSize: '15px', fontWeight: 'italic', fontFamily: 'serif', color: 'var(--color-blue-90)' }}>
-                      f<sub>x</sub>
+                    <span style={{ fontSize: '16px', fontWeight: 'bold', fontStyle: 'italic', fontFamily: 'Inconsolata, monospace', color: 'var(--color-neutral-100)' }}>
+                      fx
                     </span>
                     {formulaApplied && (
                       <span
                         style={{
                           position: 'absolute',
-                          top: '-3px',
-                          right: '-3px',
-                          width: '8px',
-                          height: '8px',
+                          top: '6px',
+                          right: '6px',
+                          width: '10px',
+                          height: '10px',
                           borderRadius: '50%',
-                          backgroundColor: 'var(--color-blue-70)',
+                          backgroundColor: 'var(--color-blue-50)',
                           border: '1.5px solid var(--color-neutral-0)'
                         }}
                       />
                     )}
                   </button>
                 </div>
-                {formulaApplied && (
-                  <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)', marginTop: '2px' }}>
-                    Select the formula icon to the right to change or remove the formula.
-                  </span>
-                )}
+                <span style={{ fontSize: '12px', color: 'var(--color-neutral-60)', fontFamily: 'var(--font-family-primary)', lineHeight: '20px', marginTop: '4px' }}>
+                  You can configure a formula to convert amount to MRR or ACV. Select the formula icon to the right of your Salesforce field.
+                </span>
               </div>
             </Row>
             {picklistRow(
