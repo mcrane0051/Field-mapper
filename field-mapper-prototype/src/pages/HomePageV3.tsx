@@ -517,6 +517,7 @@ export function HomePageV3() {
   const [formulaExpanded, setFormulaExpanded] = useState(false);
   const [formulaAmountField, setFormulaAmountField] = useState('Opportunity > Quote > Amount');
   const [formulaDurationField, setFormulaDurationField] = useState('Opportunity > Quote > Contract Term');
+  const [formulaDurationSource, setFormulaDurationSource] = useState('direct');
   const showFormulaGeneratorSection = true;
   const [hoveredCommon, setHoveredCommon] = useState<string | null>(null);
   const [hoveredHelp, setHoveredHelp] = useState<string | null>(null);
@@ -1534,9 +1535,17 @@ export function HomePageV3() {
               }}
             >
               {formulaType === 'mrr' ? (
-                <span>(MappedSalesforceField * MappedOfferDuration)</span>
+                <span>
+                  {formulaDurationSource === 'direct' 
+                    ? '(MappedSalesforceField * MappedOfferDuration)' 
+                    : '(MappedSalesforceField * (MappedEndDate - MappedStartDate))'}
+                </span>
               ) : (
-                <span>(MappedSalesforceField * (MappedOfferDuration / 12))</span>
+                <span>
+                  {formulaDurationSource === 'direct' 
+                    ? '(MappedSalesforceField * (MappedOfferDuration / 12))' 
+                    : '(MappedSalesforceField * ((MappedEndDate - MappedStartDate) / 12))'}
+                </span>
               )}
             </div>
 
@@ -1556,11 +1565,13 @@ export function HomePageV3() {
                 
                 {formulaType === 'mrr' ? (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Multiplying your Salesforce field value of <strong>$12,000</strong> by contract term of <strong>12 months</strong>.
+                    Multiplying your Salesforce field value of <strong>$12,000</strong> by contract term of <strong>12 months</strong>
+                    {formulaDurationSource === 'dates' && <span> (calculated dynamically from Start Date and End Date)</span>}.
                   </p>
                 ) : (
                   <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--color-neutral-70)', lineHeight: '18px' }}>
-                    Multiplying your Salesforce field value of <strong>$12,000</strong> by contract term of <strong>3 years (36 months)</strong>.
+                    Multiplying your Salesforce field value of <strong>$12,000</strong> by contract term of <strong>3 years (36 months)</strong>
+                    {formulaDurationSource === 'dates' && <span> (calculated dynamically from Start Date and End Date)</span>}.
                   </p>
                 )}
 
@@ -1646,24 +1657,92 @@ export function HomePageV3() {
               </span>
             </div>
 
-            {/* Offer duration */}
+            {/* Determine offer duration from */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
-                Offer duration *
+                Determine offer duration from *
               </label>
-              <div style={{ pointerEvents: 'none', opacity: 0.7 }}>
-                <ComboBox
-                  options={SALESFORCE_FIELDS}
-                  value={formulaDurationField}
-                  onChange={(val) => setFormulaDurationField(val)}
-                  placeholder="Choose a field"
-                  className="w-full"
-                />
-              </div>
+              <ComboBox
+                options={[
+                  { value: 'direct', label: 'Mapped Offer duration field' },
+                  { value: 'dates', label: 'Calculated from Start & End dates' }
+                ]}
+                value={
+                  formulaDurationSource === 'direct'
+                    ? 'Mapped Offer duration field'
+                    : 'Calculated from Start & End dates'
+                }
+                onChange={(val) => {
+                  if (val === 'Mapped Offer duration field') {
+                    setFormulaDurationSource('direct');
+                  } else {
+                    setFormulaDurationSource('dates');
+                  }
+                }}
+                placeholder="Select duration source"
+                className="w-full"
+              />
               <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)' }}>
-                Select the Salesforce field that has the amount on your opportunity.
+                Specify how Tackle should identify the contract duration for total contract value calculations.
               </span>
             </div>
+
+            {/* Offer duration field or Start/End dates */}
+            {formulaDurationSource === 'direct' ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
+                  Offer duration *
+                </label>
+                <div style={{ pointerEvents: 'none', opacity: 0.7 }}>
+                  <ComboBox
+                    options={SALESFORCE_FIELDS}
+                    value={formulaDurationField}
+                    onChange={(val) => setFormulaDurationField(val)}
+                    placeholder="Choose a field"
+                    className="w-full"
+                  />
+                </div>
+                <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)' }}>
+                  Select the Salesforce field that has the amount on your opportunity.
+                </span>
+              </div>
+            ) : (
+              <>
+                <div style={{ display: 'flex', gap: '12px', width: '100%' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 }}>
+                    <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
+                      Start date *
+                    </label>
+                    <div style={{ pointerEvents: 'none', opacity: 0.7 }}>
+                      <ComboBox
+                        options={SALESFORCE_FIELDS}
+                        value="Opportunity > Start Date"
+                        onChange={() => {}}
+                        placeholder="Choose a field"
+                        className="w-full"
+                      />
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 }}>
+                    <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-neutral-100)' }}>
+                      End date *
+                    </label>
+                    <div style={{ pointerEvents: 'none', opacity: 0.7 }}>
+                      <ComboBox
+                        options={SALESFORCE_FIELDS}
+                        value="Opportunity > End Date"
+                        onChange={() => {}}
+                        placeholder="Choose a field"
+                        className="w-full"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <span style={{ fontSize: '12px', color: 'var(--color-neutral-50)', marginTop: '-10px' }}>
+                  Tackle will automatically compute the contract term in months from these mapped date fields.
+                </span>
+              </>
+            )}
 
             {/* What does the amount represent? */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
